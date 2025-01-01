@@ -8,7 +8,11 @@
 import SwiftUI
 
 struct NoteView: View {
-    @State private var noteContents: String = .init()
+    // Even though it's a bit overkill, we receive full appState
+    // this makes things easier, saving shouldn't be implemented here
+    // the main use for this is to update the note string HERE
+    // instead of doing some weird shenanigans with state somewhere else
+    @StateObject var appState: AppState
 
     let dateFormatter = {
         var formatter = DateFormatter()
@@ -20,7 +24,7 @@ struct NoteView: View {
     
     var body: some View {
         VStack {
-                TextEditor(text: $noteContents)
+            TextEditor(text: $appState.noteContent)
                     .scrollIndicators(.never)
                     .padding(.bottom)
                     .font(.system(size: 16.0))
@@ -35,5 +39,5 @@ struct NoteView: View {
 }
 
 #Preview {
-    NoteView()
+    NoteView(appState: .init())
 }

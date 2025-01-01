@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		11E81BA02D244A6600274E85 /* HotKey in Frameworks */ = {isa = PBXBuildFile; productRef = 11E81B9F2D244A6600274E85 /* HotKey */; };
+		11E81BA32D24508100274E85 /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = 11E81BA22D24508100274E85 /* GRDB */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -28,6 +29,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				11E81BA02D244A6600274E85 /* HotKey in Frameworks */,
+				11E81BA32D24508100274E85 /* GRDB in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -71,6 +73,7 @@
 			name = Test;
 			packageProductDependencies = (
 				11E81B9F2D244A6600274E85 /* HotKey */,
+				11E81BA22D24508100274E85 /* GRDB */,
 			);
 			productName = Test;
 			productReference = 11D9C3BD2D219A7A00C9A5C1 /* Test.app */;
@@ -102,6 +105,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				11E81B9E2D244A6600274E85 /* XCRemoteSwiftPackageReference "HotKey" */,
+				11E81BA12D24508100274E85 /* XCRemoteSwiftPackageReference "GRDB.swift" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 11D9C3BE2D219A7A00C9A5C1 /* Products */;
@@ -336,6 +340,14 @@
 				version = 0.2.1;
 			};
 		};
+		11E81BA12D24508100274E85 /* XCRemoteSwiftPackageReference "GRDB.swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/groue/GRDB.swift.git";
+			requirement = {
+				kind = exactVersion;
+				version = 6.29.3;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -343,6 +355,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 11E81B9E2D244A6600274E85 /* XCRemoteSwiftPackageReference "HotKey" */;
 			productName = HotKey;
+		};
+		11E81BA22D24508100274E85 /* GRDB */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 11E81BA12D24508100274E85 /* XCRemoteSwiftPackageReference "GRDB.swift" */;
+			productName = GRDB;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
