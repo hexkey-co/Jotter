@@ -6,18 +6,11 @@
 //
 
 import Foundation
+import Combine
 
 class WindowManager {
-    enum ActiveWindow {
-        case note
-        case history
-        case none
-    }
-    
-    var activeWindow: ActiveWindow = .none
-    
-    let noteWindow: NoteWindow
-    let historyWindow: HistoryWindow
+    private let noteWindow: NoteWindow
+    private let historyWindow: HistoryWindow
     
     init(noteWindow: NoteWindow, historyWindow: HistoryWindow) {
         self.noteWindow = noteWindow
@@ -25,62 +18,33 @@ class WindowManager {
     }
     
     @objc func showNoteWindow() {
-        switch activeWindow {
-        case .note:
-            return
-        case .history:
+        if historyWindow.isVisible {
             historyWindow.fadeOut()
-        case .none:
-            break
         }
         noteWindow.showInCenterScreen()
-        activeWindow = .note
     }
     
     @objc func showHistoryWindow() {
-        switch activeWindow {
-        case .note:
+        if noteWindow.isVisible {
             noteWindow.fadeOut()
-        case .history:
-            return
-        case .none:
-            break
         }
         historyWindow.showInCenterScreen()
-        activeWindow = .history
     }
     
     @objc func softCloseNoteWindow() {
-        switch activeWindow {
-        case .note:
+        if noteWindow.isVisible {
             noteWindow.fadeOut()
-        default:
-            // TODO: add warning
-            break
         }
-        activeWindow = .none
     }
     
     @objc func softCloseHistoryWindow() {
-        switch activeWindow {
-        case .history:
+        if historyWindow.isVisible {
             historyWindow.fadeOut()
-        default:
-            // TODO: add warning
-            break
         }
-        activeWindow = .none
     }
     
     @objc func softCloseCurrentWindow() {
-        switch activeWindow {
-        case .note:
-            noteWindow.fadeOut()
-        case .history:
-            historyWindow.fadeOut()
-        case .none:
-            break
-        }
-        activeWindow = .none
+        softCloseNoteWindow()
+        softCloseHistoryWindow()
     }
 }
