@@ -22,7 +22,7 @@ class NoteWindow: FloatingNSWindow {
         
         super.init(contentRect: NSRect(x: 0, y: 0, width: 400, height: 400),
                    // No title bar
-                   styleMask: [.borderless, .fullSizeContentView],
+                   styleMask: [.borderless, .fullSizeContentView, .resizable],
                    backing: .buffered,
                    defer: false)
         
@@ -37,6 +37,9 @@ class NoteWindow: FloatingNSWindow {
         self.isReleasedWhenClosed = false
         self.setFrameAutosaveName(self.FRAME_AUTOSAVE_NAME)
         self.contentView = NSHostingView(rootView: self.noteView)
+        
+        self.minSize = NSSize(width: 400, height: 400)
+        self.maxSize = NSSize(width: 1200, height: 1200)
     }
     
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
@@ -44,8 +47,12 @@ class NoteWindow: FloatingNSWindow {
         // When `Cmd+Return` is pressed, save the state, turn off the window
         if modifierFlags.contains(.command) && event.characters == "\r" {
             appState.saveNoteContent()
-            self.orderOut(nil)
+            self.fadeOut()
+            // Returning true means the keys were handled,
+            // if this returns false, the droplet sound plays
+            return true
         }
         return super.performKeyEquivalent(with: event)
     }
 }
+

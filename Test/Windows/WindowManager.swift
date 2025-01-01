@@ -29,7 +29,7 @@ class WindowManager {
         case .note:
             return
         case .history:
-            historyWindow.orderOut(nil)
+            historyWindow.fadeOut()
         case .none:
             break
         }
@@ -40,7 +40,7 @@ class WindowManager {
     @objc func showHistoryWindow() {
         switch activeWindow {
         case .note:
-            noteWindow.orderOut(nil)
+            noteWindow.fadeOut()
         case .history:
             return
         case .none:
@@ -53,7 +53,7 @@ class WindowManager {
     @objc func softCloseNoteWindow() {
         switch activeWindow {
         case .note:
-            noteWindow.orderOut(nil)
+            noteWindow.fadeOut()
         default:
             // TODO: add warning
             break
@@ -64,7 +64,7 @@ class WindowManager {
     @objc func softCloseHistoryWindow() {
         switch activeWindow {
         case .history:
-            historyWindow.orderOut(nil)
+            historyWindow.fadeOut()
         default:
             // TODO: add warning
             break
@@ -75,9 +75,9 @@ class WindowManager {
     @objc func softCloseCurrentWindow() {
         switch activeWindow {
         case .note:
-            noteWindow.orderOut(nil)
+            noteWindow.fadeOut()
         case .history:
-            historyWindow.orderOut(nil)
+            historyWindow.fadeOut()
         case .none:
             break
         }

@@ -5,26 +5,28 @@
 //  Created by José Duarte on 31/12/2024.
 //
 
+import Foundation
 import Combine
 import GRDB
 
 class AppState: ObservableObject {
     @Published var noteContent: String = .init()
+    
     @Published var noteHistory: [Entry] = .init()
     
     let dbQueue: DatabaseQueue
+    private var cancellableHistoryObservation: AnyDatabaseCancellable?
     
     init() {
         // TODO: find proper location for DB
         self.dbQueue = try! DatabaseQueue(path: "test.sqlite")
         try! dbQueue.write { db in
-            let tableExists = try! db.tableExists("entry")
             #if DEBUG
-            if tableExists {
+            if try! db.tableExists("entry") {
                 try db.drop(table: "entry")
             }
             #endif
-            if !tableExists {
+            if !(try! db.tableExists("entry")) {
                 try db.create(table: "entry") { table in
                     table.column("id", .text).primaryKey()
                     table.column("date", .datetime).notNull()
@@ -32,6 +34,9 @@ class AppState: ObservableObject {
                 }
             }
         }
+        
+        // hmmmm
+        observeHistory()
     }
     
     func saveNoteContent() {
@@ -40,27 +45,34 @@ class AppState: ObservableObject {
             try! dbQueue.write { db in
                 try! entry.insert(db)
             }
-            noteHistory.append(entry)
             noteContent = ""
         }
     }
     
-    func queryHistory() -> [Entry] {
-        try! dbQueue.read { db in
-            try! Entry.order(Column("date")).fetchAll(db)
+    // Super weird but works, I'm also unsure how performant this is
+    func observeHistory() {
+        let observation = ValueObservation.tracking { db in
+            try Entry
+                .order(Column("date"))
+                .limit(1000) // TODO: figure out pagination
+                .fetchAll(db)
         }
+        cancellableHistoryObservation = observation.start(in: dbQueue, onError: { _ in /* TODO: handle error */}, onChange: { [weak self] noteHistory in
+            self?.noteHistory = noteHistory
+        })
     }
 }
 
 extension AppState {
     static func mock() -> AppState {
         let appState = AppState()
-        appState.noteHistory = [
-            .init(note: "hey man"),
-            .init(note: "hey man"),
-            .init(note: "hey man"),
-            .init(note: "hey man"),
-        ]
+        try! appState.dbQueue.write { db in
+            let date = Date()
+            try! Entry(note: "hey man\nmultiline", date: date.addingTimeInterval(30)).insert(db)
+            try! Entry(note: "hey man", date: date.addingTimeInterval(60)).insert(db)
+            try! Entry(note: "hey man", date: date.addingTimeInterval(120)).insert(db)
+            try! Entry(note: "hey man", date: date.addingTimeInterval(150)).insert(db)
+        }
         return appState
     }
 }

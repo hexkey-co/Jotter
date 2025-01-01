@@ -22,7 +22,7 @@ class HistoryWindow: FloatingNSWindow {
         
         super.init(contentRect: NSRect(x: 0, y: 0, width: 400, height: 400),
                    // No title bar
-                   styleMask: [.borderless, .fullSizeContentView],
+                   styleMask: [.borderless, .fullSizeContentView, .resizable],
                    backing: .buffered,
                    defer: false)
         
@@ -36,15 +36,10 @@ class HistoryWindow: FloatingNSWindow {
         // Closing the window does not close the app
         self.isReleasedWhenClosed = false
         self.setFrameAutosaveName(self.FRAME_AUTOSAVE_NAME)
-        self.contentView = Hack(rootView: self.historyView)
+        self.contentView = NSHostingView(rootView: self.historyView)
         
-        
+        self.minSize = NSSize(width: 400, height: 400)
+        self.maxSize = NSSize(width: 1200, height: 1200)
     }
 }
 
-
-class Hack<Content>: NSHostingView<Content> where Content: View {
-    override func hitTest(_ point: NSPoint) -> NSView? {
-        return self
-    }
-}

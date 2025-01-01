@@ -6,16 +6,18 @@
 //
 
 import SwiftUI
+import Combine
+import GRDB
+import GRDBQuery
 
 struct HistoryView: View {
-    @StateObject var appState: AppState
+    @ObservedObject var appState: AppState
     
     var body: some View {
         VStack {
-            List(appState.queryHistory(), id: \.self) { note in
-                Entry.View(entry: note)
+            List(appState.noteHistory, id: \.self) { note in
+                Entry.View(entry: note, appState: appState)
             }
-            .listRowSeparator(.automatic)
             .clipShape(.rect(cornerRadius: 8.0))
         }
         .clipShape(.rect(cornerRadius: 8.0))

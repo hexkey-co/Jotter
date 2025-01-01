@@ -49,19 +49,49 @@ class Entry:
     
     struct View: SwiftUI.View {
         let entry: Entry
+        @StateObject var appState: AppState
+        
+        @State private var isHovered: Bool = false
         
         let dateFormatter = {
             var formatter = DateFormatter()
-            formatter.dateFormat = "yyyy-MM-dd @ HH:mm"
+            formatter.dateFormat = "HH:mm @ yyyy-MM-dd"
             return formatter
         }()
 
         var body: some SwiftUI.View {
             HStack {
-                Text("\(dateFormatter.string(from: entry.date)) —")
-                    .fontDesign(.monospaced)
                 Text(entry.note)
                     .fontDesign(.rounded)
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                
+                Button {
+                    let clipboard = NSPasteboard.general
+                    // Not quite sure why I need to clear the contents before setting the string
+                    clipboard.clearContents()
+                    clipboard.setString(entry.note, forType: .string)
+                } label: {
+                    Image(systemName: "document.on.document")
+                }
+                .disabled(!isHovered)
+                .buttonStyle(.borderless)
+                
+                Button {
+                    try! appState.dbQueue.write { db -> Void in
+                        try! entry.delete(db)
+                    }
+                } label: {
+                    Image(systemName: "trash")
+                }
+                .disabled(!isHovered)
+                .buttonStyle(.borderless)
+                
+                Text("\(dateFormatter.string(from: entry.date))")
+                    .fontDesign(.monospaced)
+
+            }
+            .onHover { hovered in
+                isHovered = hovered
             }
         }
     }
@@ -69,10 +99,10 @@ class Entry:
 
 extension Entry {
     static func mock() -> Entry {
-        return Entry(note: "this is a mock")
+        return Entry(note: "this is a\nmultiline mock")
     }
 }
 
 #Preview {
-    Entry.View(entry: .mock())
+    Entry.View(entry: .mock(), appState: .mock())
 }

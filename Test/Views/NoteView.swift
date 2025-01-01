@@ -21,7 +21,8 @@ struct NoteView: View {
     }()
     
     let username = NSUserName()
-    
+    @State private var windowOffset: CGSize = .zero
+    @State private var lastDragPosition: CGSize = .zero
     var body: some View {
         VStack {
             TextEditor(text: $appState.noteContent)

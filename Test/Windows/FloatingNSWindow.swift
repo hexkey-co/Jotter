@@ -12,6 +12,8 @@ import Cocoa
 //
 // To use this class, just replace initializations of `NSWindow(...)` with `FloatingNSWindow(...)`
 class FloatingNSWindow: NSWindow {
+    private let fadeOutTiming: TimeInterval = 0.1
+    
     override var canBecomeKey: Bool {
         return true
     }
@@ -30,5 +32,16 @@ class FloatingNSWindow: NSWindow {
         }
         self.makeKeyAndOrderFront(nil)
         NSApplication.shared.activate()
+    }
+    
+    func fadeOut() {
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = fadeOutTiming
+            context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            self.animator().alphaValue = 0
+        } completionHandler: {
+            self.orderOut(nil)
+            self.alphaValue = 1
+        }
     }
 }
