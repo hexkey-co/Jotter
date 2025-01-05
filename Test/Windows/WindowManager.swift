@@ -11,15 +11,24 @@ import Combine
 class WindowManager {
     private let noteWindow: NoteWindow
     private let historyWindow: HistoryWindow
+    private let settingsWindow: SettingsWindow
     
-    init(noteWindow: NoteWindow, historyWindow: HistoryWindow) {
+    init(
+        noteWindow: NoteWindow,
+        historyWindow: HistoryWindow,
+        settingsWindow: SettingsWindow
+    ) {
         self.noteWindow = noteWindow
         self.historyWindow = historyWindow
+        self.settingsWindow = settingsWindow
     }
     
     @objc func showNoteWindow() {
         if historyWindow.isVisible {
             historyWindow.fadeOut()
+        }
+        if settingsWindow.isVisible {
+            settingsWindow.fadeOut()
         }
         noteWindow.showInCenterScreen()
     }
@@ -28,7 +37,14 @@ class WindowManager {
         if noteWindow.isVisible {
             noteWindow.fadeOut()
         }
+        if settingsWindow.isVisible {
+            settingsWindow.fadeOut()
+        }
         historyWindow.showInCenterScreen()
+    }
+    
+    @objc func showSettingsWindow() {
+        settingsWindow.showInCenterScreen()
     }
     
     @objc func softCloseNoteWindow() {

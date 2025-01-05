@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		110952082D25A4F700853A51 /* GRDBQuery in Frameworks */ = {isa = PBXBuildFile; productRef = 110952072D25A4F700853A51 /* GRDBQuery */; };
 		1109520B2D25A50B00853A51 /* HotKey in Frameworks */ = {isa = PBXBuildFile; productRef = 1109520A2D25A50B00853A51 /* HotKey */; };
+		110952352D2AB26F00853A51 /* RichTextKit in Frameworks */ = {isa = PBXBuildFile; productRef = 110952342D2AB26F00853A51 /* RichTextKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -30,6 +31,7 @@
 			files = (
 				1109520B2D25A50B00853A51 /* HotKey in Frameworks */,
 				110952082D25A4F700853A51 /* GRDBQuery in Frameworks */,
+				110952352D2AB26F00853A51 /* RichTextKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -82,6 +84,7 @@
 			packageProductDependencies = (
 				110952072D25A4F700853A51 /* GRDBQuery */,
 				1109520A2D25A50B00853A51 /* HotKey */,
+				110952342D2AB26F00853A51 /* RichTextKit */,
 			);
 			productName = Test;
 			productReference = 11D9C3BD2D219A7A00C9A5C1 /* Test.app */;
@@ -114,6 +117,7 @@
 			packageReferences = (
 				110952062D25A4F700853A51 /* XCRemoteSwiftPackageReference "GRDBQuery" */,
 				110952092D25A50B00853A51 /* XCRemoteSwiftPackageReference "HotKey" */,
+				110952332D2AB26F00853A51 /* XCRemoteSwiftPackageReference "RichTextKit" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 11D9C3BE2D219A7A00C9A5C1 /* Products */;
@@ -356,6 +360,14 @@
 				version = 0.2.1;
 			};
 		};
+		110952332D2AB26F00853A51 /* XCRemoteSwiftPackageReference "RichTextKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/danielsaidi/RichTextKit/";
+			requirement = {
+				kind = exactVersion;
+				version = 1.1.2;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -368,6 +380,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 110952092D25A50B00853A51 /* XCRemoteSwiftPackageReference "HotKey" */;
 			productName = HotKey;
+		};
+		110952342D2AB26F00853A51 /* RichTextKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 110952332D2AB26F00853A51 /* XCRemoteSwiftPackageReference "RichTextKit" */;
+			productName = RichTextKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

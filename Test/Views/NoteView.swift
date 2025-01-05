@@ -6,8 +6,10 @@
 //
 
 import SwiftUI
+import RichTextKit
 
 struct NoteView: View {
+
     // Even though it's a bit overkill, we receive full appState
     // this makes things easier, saving shouldn't be implemented here
     // the main use for this is to update the note string HERE
@@ -21,14 +23,17 @@ struct NoteView: View {
     }()
     
     let username = NSUserName()
+    
     @State private var windowOffset: CGSize = .zero
     @State private var lastDragPosition: CGSize = .zero
+    
     var body: some View {
         VStack {
-            TextEditor(text: $appState.noteContent)
-                    .scrollIndicators(.never)
-                    .padding(.bottom)
-                    .font(.system(size: 16.0))
+             TextEditor(text: $appState.noteContent)
+                     .scrollIndicators(.never)
+                     .padding(.bottom)
+                     .font(.init(appState.noteFont.wrappedValue as CTFont))
+            
             Text("\(username) ~ \(dateFormatter.string(from: Date()))")
                 .frame(maxWidth: .infinity, alignment: .bottomTrailing)
         }

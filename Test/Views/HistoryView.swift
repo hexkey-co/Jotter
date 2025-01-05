@@ -18,9 +18,7 @@ struct HistoryView: View {
             List(appState.noteHistory, id: \.self) { note in
                 Entry.View(entry: note, appState: appState)
             }
-            .clipShape(.rect(cornerRadius: 8.0))
         }
-        .clipShape(.rect(cornerRadius: 8.0))
     }
 }
 

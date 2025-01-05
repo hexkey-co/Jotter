@@ -44,7 +44,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         
         windowManager = WindowManager(
             noteWindow: NoteWindow(self.appState),
-            historyWindow: HistoryWindow(self.appState)
+            historyWindow: HistoryWindow(self.appState),
+            settingsWindow: SettingsWindow(self.appState)
         )
         
         localEventMonitor = setupLocalEventMonitor()
@@ -118,6 +119,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let menu = NSMenu()
         menu.addItem(NSMenuItem(title: "Show", action: #selector(showNoteWindow), keyEquivalent: ""))
         menu.addItem(NSMenuItem(title: "History", action: #selector(showHistoryWindow), keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: "Settings", action: #selector(showSettingsWindow), keyEquivalent: ","))
         menu.addItem(NSMenuItem(title: "Quit", action: #selector(quit), keyEquivalent: "q"))
         statusItem.menu = menu
 
@@ -133,6 +135,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc func showHistoryWindow() {
         windowManager.showHistoryWindow()
+    }
+    
+    @objc func showSettingsWindow() {
+        windowManager.showSettingsWindow()
     }
 
     @objc func quit() {

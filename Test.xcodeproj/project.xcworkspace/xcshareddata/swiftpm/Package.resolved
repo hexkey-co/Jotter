@@ -1,5 +1,5 @@
 {
-  "originHash" : "06dc5314703f62aa19a7b642dc17b64b47373c0e29a64f810795b2250045312f",
+  "originHash" : "8daa7e83741a56e0ad51a4869c73a08998c05d0572a06be71b27790136047c9a",
   "pins" : [
     {
       "identity" : "grdb.swift",
@@ -26,6 +26,15 @@
       "state" : {
         "revision" : "a3cf605d7a96f6ff50e04fcb6dea6e2613cfcbe4",
         "version" : "0.2.1"
+      }
+    },
+    {
+      "identity" : "richtextkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/danielsaidi/RichTextKit/",
+      "state" : {
+        "revision" : "d390d66740161554095e3acbd27f84dc3dcc5b03",
+        "version" : "1.1.2"
       }
     }
   ],

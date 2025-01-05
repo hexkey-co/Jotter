@@ -9,11 +9,10 @@ import AppKit
 import Foundation
 import SwiftUI
 
-class HistoryWindow: FloatingNSWindow {
+class HistoryWindow: NSWindow {
     private let FRAME_AUTOSAVE_NAME = "TrackerHistoryWindow"
     
     @Published private var appState: AppState
-    
     private var historyView: HistoryView
     
     init(_ appState: AppState) {
@@ -22,7 +21,12 @@ class HistoryWindow: FloatingNSWindow {
         
         super.init(contentRect: NSRect(x: 0, y: 0, width: 400, height: 400),
                    // No title bar
-                   styleMask: [.borderless, .fullSizeContentView, .resizable],
+                   styleMask: [
+                        .titled,
+                        .resizable,
+                        .closable,
+                        .fullSizeContentView,
+                   ],
                    backing: .buffered,
                    defer: false)
         

@@ -7,13 +7,44 @@
 
 import Foundation
 import Combine
+import SwiftUI
+
 import GRDB
+import RichTextKit
 
 class AppState: ObservableObject {
     @Published var noteContent: String = .init()
-    
     @Published var noteHistory: [Entry] = .init()
     
+    @AppStorage("noteFontName") private var fontName: String = NSFont.systemFont(ofSize: DEFAULT_FONT_SIZE).fontName
+    @AppStorage("noteFontSize") private var fontSize: Double = DEFAULT_FONT_SIZE
+    @Published private(set) var _noteFont: NSFont = .systemFont(ofSize: DEFAULT_FONT_SIZE)
+    var noteFont: Binding<NSFont> {
+        .init(
+            get: { self._noteFont },
+            set: {
+                self._noteFont = $0
+                self.fontName = $0.fontName
+                self.fontSize = $0.pointSize
+            }
+        )
+    }
+    
+    // Duplicating this is less work than creating a custom container for UserDefaults
+    @AppStorage("historyFontName") private var historyFontName: String = NSFont.systemFont(ofSize: DEFAULT_FONT_SIZE).fontName
+    @AppStorage("historyFontSize") private var historyFontSize: Double = DEFAULT_FONT_SIZE
+    @Published private(set) var _historyNoteFont: NSFont = .systemFont(ofSize: DEFAULT_FONT_SIZE)
+    var historyNoteFont: Binding<NSFont> {
+        .init(
+            get: { self._historyNoteFont },
+            set: {
+                self._historyNoteFont = $0
+                self.historyFontName = $0.fontName
+                self.historyFontSize = $0.pointSize
+            }
+        )
+    }
+
     let dbQueue: DatabaseQueue
     private var cancellableHistoryObservation: AnyDatabaseCancellable?
     
@@ -34,10 +65,11 @@ class AppState: ObservableObject {
                 }
             }
         }
-        
+
         // hmmmm
         observeHistory()
     }
+    
     
     func saveNoteContent() {
         if !noteContent.isEmpty {
