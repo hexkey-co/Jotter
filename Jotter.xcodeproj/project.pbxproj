@@ -13,13 +13,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		11D9C3BD2D219A7A00C9A5C1 /* Test.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Test.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		11D9C3BD2D219A7A00C9A5C1 /* Jotter.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Jotter.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		11D9C3BF2D219A7A00C9A5C1 /* Test */ = {
+		11D9C3BF2D219A7A00C9A5C1 /* Jotter */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Test;
+			path = Jotter;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -41,8 +41,7 @@
 		11D9C3B42D219A7A00C9A5C1 = {
 			isa = PBXGroup;
 			children = (
-				11D9C3BF2D219A7A00C9A5C1 /* Test */,
-				11E81BD32D25A2FA00274E85 /* Frameworks */,
+				11D9C3BF2D219A7A00C9A5C1 /* Jotter */,
 				11D9C3BE2D219A7A00C9A5C1 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -50,24 +49,17 @@
 		11D9C3BE2D219A7A00C9A5C1 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				11D9C3BD2D219A7A00C9A5C1 /* Test.app */,
+				11D9C3BD2D219A7A00C9A5C1 /* Jotter.app */,
 			);
 			name = Products;
-			sourceTree = "<group>";
-		};
-		11E81BD32D25A2FA00274E85 /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		11D9C3BC2D219A7A00C9A5C1 /* Test */ = {
+		11D9C3BC2D219A7A00C9A5C1 /* Jotter */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 11D9C3CC2D219A7C00C9A5C1 /* Build configuration list for PBXNativeTarget "Test" */;
+			buildConfigurationList = 11D9C3CC2D219A7C00C9A5C1 /* Build configuration list for PBXNativeTarget "Jotter" */;
 			buildPhases = (
 				11D9C3B92D219A7A00C9A5C1 /* Sources */,
 				11D9C3BA2D219A7A00C9A5C1 /* Frameworks */,
@@ -78,16 +70,16 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				11D9C3BF2D219A7A00C9A5C1 /* Test */,
+				11D9C3BF2D219A7A00C9A5C1 /* Jotter */,
 			);
-			name = Test;
+			name = Jotter;
 			packageProductDependencies = (
 				110952072D25A4F700853A51 /* GRDBQuery */,
 				1109520A2D25A50B00853A51 /* HotKey */,
 				110952342D2AB26F00853A51 /* RichTextKit */,
 			);
 			productName = Test;
-			productReference = 11D9C3BD2D219A7A00C9A5C1 /* Test.app */;
+			productReference = 11D9C3BD2D219A7A00C9A5C1 /* Jotter.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -105,7 +97,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 11D9C3B82D219A7A00C9A5C1 /* Build configuration list for PBXProject "Test" */;
+			buildConfigurationList = 11D9C3B82D219A7A00C9A5C1 /* Build configuration list for PBXProject "Jotter" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -124,7 +116,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				11D9C3BC2D219A7A00C9A5C1 /* Test */,
+				11D9C3BC2D219A7A00C9A5C1 /* Jotter */,
 			);
 		};
 /* End PBXProject section */
@@ -280,6 +272,7 @@
 				DEVELOPMENT_TEAM = 387A3F6PA6;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -287,7 +280,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "io.github.jmg-duarte.Test";
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.jmg-duarte.Jotter";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -306,6 +299,7 @@
 				DEVELOPMENT_TEAM = 387A3F6PA6;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -313,7 +307,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "io.github.jmg-duarte.Test";
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.jmg-duarte.Jotter";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -323,7 +317,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		11D9C3B82D219A7A00C9A5C1 /* Build configuration list for PBXProject "Test" */ = {
+		11D9C3B82D219A7A00C9A5C1 /* Build configuration list for PBXProject "Jotter" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				11D9C3CA2D219A7C00C9A5C1 /* Debug */,
@@ -332,7 +326,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		11D9C3CC2D219A7C00C9A5C1 /* Build configuration list for PBXNativeTarget "Test" */ = {
+		11D9C3CC2D219A7C00C9A5C1 /* Build configuration list for PBXNativeTarget "Jotter" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				11D9C3CD2D219A7C00C9A5C1 /* Debug */,
