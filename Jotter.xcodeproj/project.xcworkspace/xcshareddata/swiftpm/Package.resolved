@@ -1,5 +1,5 @@
 {
-  "originHash" : "15efba60cd1ab740fb5a9e2b87efcb69e91c398b3bacfc2e26a77297c081f121",
+  "originHash" : "105b5bad10b12accc5efa3a862587dffdbd6e6ab99727115928fb0336a6c5088",
   "pins" : [
     {
       "identity" : "grdb.swift",
@@ -20,30 +20,12 @@
       }
     },
     {
-      "identity" : "hotkey",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/soffes/HotKey",
-      "state" : {
-        "revision" : "a3cf605d7a96f6ff50e04fcb6dea6e2613cfcbe4",
-        "version" : "0.2.1"
-      }
-    },
-    {
       "identity" : "keyboardshortcuts",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/sindresorhus/KeyboardShortcuts",
       "state" : {
         "revision" : "7ecc38bb6edf7d087d30e737057b8d8a9b7f51eb",
         "version" : "2.2.4"
-      }
-    },
-    {
-      "identity" : "shortcutrecorder",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/Kentzo/ShortcutRecorder",
-      "state" : {
-        "revision" : "c86ce0f9be5353ba998966121c7631602a9a36f7",
-        "version" : "3.4.0"
       }
     }
   ],

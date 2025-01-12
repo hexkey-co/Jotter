@@ -9,7 +9,6 @@ import AppKit
 import Carbon
 import Cocoa
 import SwiftUI
-import HotKey
 import KeyboardShortcuts
 
 class AppDelegate: NSObject, NSApplicationDelegate {
@@ -26,15 +25,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// The local event monitor, handles shortcuts such as Cmd+↩ and Esc
     var localEventMonitor: Any?
-    
-    /// Hotkey handler
-    ///
-    /// Comes after a lot of struggle to get global shortcuts working
-    /// https://developer.apple.com/forums/thread/707680?answerId=716892022#716892022
-    /// https://developer.apple.com/documentation/coregraphics/cgevent/1454426-tapcreate
-    /// https://stackoverflow.com/a/55617464/28296770
-    /// https://medium.com/@avaidyam/building-a-better-registereventhotkey-900afd68f11f
-    var showAppHotKey: HotKey!
 
     var appState: AppState = .init()
 
@@ -51,12 +41,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         
         localEventMonitor = setupLocalEventMonitor()
         
-        showAppHotKey = HotKey(key: .init(carbonKeyCode: 41 /* ç */)!, modifiers: [.shift, .command])
-        showAppHotKey.keyDownHandler = {
-            self.windowManager.showNoteWindow()
-        }
-        
-        KeyboardShortcuts.onKeyDown(for: .showNotes) {
+        // Strong bound on self is ok since the AppDelegate has the lifetime of the app
+        KeyboardShortcuts.onKeyDown(for: .showNotes) { [self] in
             self.windowManager.showNoteWindow()
         }
     }

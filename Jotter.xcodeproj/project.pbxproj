@@ -8,9 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		110952082D25A4F700853A51 /* GRDBQuery in Frameworks */ = {isa = PBXBuildFile; productRef = 110952072D25A4F700853A51 /* GRDBQuery */; };
-		1109520B2D25A50B00853A51 /* HotKey in Frameworks */ = {isa = PBXBuildFile; productRef = 1109520A2D25A50B00853A51 /* HotKey */; };
 		118001972D34016B00114347 /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = 118001962D34016B00114347 /* KeyboardShortcuts */; };
-		11947B0E2D304D100095F04D /* ShortcutRecorder in Frameworks */ = {isa = PBXBuildFile; productRef = 11947B0D2D304D100095F04D /* ShortcutRecorder */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -30,9 +28,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				1109520B2D25A50B00853A51 /* HotKey in Frameworks */,
 				118001972D34016B00114347 /* KeyboardShortcuts in Frameworks */,
-				11947B0E2D304D100095F04D /* ShortcutRecorder in Frameworks */,
 				110952082D25A4F700853A51 /* GRDBQuery in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -77,8 +73,6 @@
 			name = Jotter;
 			packageProductDependencies = (
 				110952072D25A4F700853A51 /* GRDBQuery */,
-				1109520A2D25A50B00853A51 /* HotKey */,
-				11947B0D2D304D100095F04D /* ShortcutRecorder */,
 				118001962D34016B00114347 /* KeyboardShortcuts */,
 			);
 			productName = Test;
@@ -111,8 +105,6 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				110952062D25A4F700853A51 /* XCRemoteSwiftPackageReference "GRDBQuery" */,
-				110952092D25A50B00853A51 /* XCRemoteSwiftPackageReference "HotKey" */,
-				11947B0C2D304D100095F04D /* XCRemoteSwiftPackageReference "ShortcutRecorder" */,
 				118001952D34016B00114347 /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -350,28 +342,12 @@
 				version = 0.10.1;
 			};
 		};
-		110952092D25A50B00853A51 /* XCRemoteSwiftPackageReference "HotKey" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/soffes/HotKey";
-			requirement = {
-				kind = exactVersion;
-				version = 0.2.1;
-			};
-		};
 		118001952D34016B00114347 /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/sindresorhus/KeyboardShortcuts";
 			requirement = {
 				kind = exactVersion;
 				version = 2.2.4;
-			};
-		};
-		11947B0C2D304D100095F04D /* XCRemoteSwiftPackageReference "ShortcutRecorder" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/Kentzo/ShortcutRecorder";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 3.4.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
@@ -382,20 +358,10 @@
 			package = 110952062D25A4F700853A51 /* XCRemoteSwiftPackageReference "GRDBQuery" */;
 			productName = GRDBQuery;
 		};
-		1109520A2D25A50B00853A51 /* HotKey */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 110952092D25A50B00853A51 /* XCRemoteSwiftPackageReference "HotKey" */;
-			productName = HotKey;
-		};
 		118001962D34016B00114347 /* KeyboardShortcuts */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 118001952D34016B00114347 /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */;
 			productName = KeyboardShortcuts;
-		};
-		11947B0D2D304D100095F04D /* ShortcutRecorder */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 11947B0C2D304D100095F04D /* XCRemoteSwiftPackageReference "ShortcutRecorder" */;
-			productName = ShortcutRecorder;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
