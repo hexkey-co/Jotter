@@ -30,21 +30,6 @@ class AppState: ObservableObject {
         )
     }
     
-    // Duplicating this is less work than creating a custom container for UserDefaults
-    @AppStorage("historyFontName") private var historyFontName: String = NSFont.systemFont(ofSize: DEFAULT_FONT_SIZE).fontName
-    @AppStorage("historyFontSize") private var historyFontSize: Double = DEFAULT_FONT_SIZE
-    @Published private(set) var _historyNoteFont: NSFont = .systemFont(ofSize: DEFAULT_FONT_SIZE)
-    var historyNoteFont: Binding<NSFont> {
-        .init(
-            get: { self._historyNoteFont },
-            set: {
-                self._historyNoteFont = $0
-                self.historyFontName = $0.fontName
-                self.historyFontSize = $0.pointSize
-            }
-        )
-    }
-
     let dbQueue: DatabaseQueue
     private var cancellableHistoryObservation: AnyDatabaseCancellable?
     
