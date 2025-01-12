@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import ShortcutRecorder
 
 struct SettingsView: View {
     
@@ -23,6 +24,9 @@ struct SettingsView: View {
                 selectedFont: appState.historyNoteFont,
                 prefixText: "History Font —"
             )
+            // TODO: add shortcut recording: copy from
+            // * https://github.com/pablopunk/SwiftShift
+            // * https://github.com/pablopunk/SwiftShift/blob/main/Swift%20Shift/src/View/ShortcutView.swift
         }
         .padding()
     }

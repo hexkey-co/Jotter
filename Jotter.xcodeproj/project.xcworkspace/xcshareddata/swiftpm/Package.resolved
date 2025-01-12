@@ -1,5 +1,5 @@
 {
-  "originHash" : "8daa7e83741a56e0ad51a4869c73a08998c05d0572a06be71b27790136047c9a",
+  "originHash" : "c6800c7953e70a294ed933a2cd5812d05e999977206e6bf902017685eb73f30a",
   "pins" : [
     {
       "identity" : "grdb.swift",
@@ -29,12 +29,12 @@
       }
     },
     {
-      "identity" : "richtextkit",
+      "identity" : "shortcutrecorder",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/danielsaidi/RichTextKit/",
+      "location" : "https://github.com/Kentzo/ShortcutRecorder",
       "state" : {
-        "revision" : "d390d66740161554095e3acbd27f84dc3dcc5b03",
-        "version" : "1.1.2"
+        "revision" : "c86ce0f9be5353ba998966121c7631602a9a36f7",
+        "version" : "3.4.0"
       }
     }
   ],
