@@ -108,10 +108,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // }
         //
         let menu = NSMenu()
+        // TODO: fix keyEquivalents
         menu.addItem(NSMenuItem(title: "Show", action: #selector(showNoteWindow), keyEquivalent: ""))
         menu.addItem(NSMenuItem(title: "History", action: #selector(showHistoryWindow), keyEquivalent: ""))
-        menu.addItem(NSMenuItem(title: "Settings", action: #selector(showSettingsWindow), keyEquivalent: ","))
-        menu.addItem(NSMenuItem(title: "Quit", action: #selector(quit), keyEquivalent: "q"))
+        menu.addItem(NSMenuItem(title: "Settings", action: #selector(showSettingsWindow), keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: "Quit", action: #selector(quit), keyEquivalent: ""))
         statusItem.menu = menu
 
         return statusItem

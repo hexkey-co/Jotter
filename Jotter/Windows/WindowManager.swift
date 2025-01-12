@@ -7,6 +7,7 @@
 
 import Foundation
 import Combine
+import SwiftUI
 
 class WindowManager {
     
@@ -25,19 +26,26 @@ class WindowManager {
     }
     
     @objc func showNoteWindow() {
-        noteWindow.showInCenterScreen()
+        noteWindow.safeShowWindow()
     }
     
     @objc func showHistoryWindow() {
-        historyWindow.showInCenterScreen()
+        historyWindow.safeShowWindow()
     }
     
     @objc func showSettingsWindow() {
-        settingsWindow.showInCenterScreen()
+        settingsWindow.safeShowWindow()
     }
     
     @objc func closeCurrentWindow() {
         if noteWindow.isKeyWindow {
+            @AppStorage("noteWindowLocationX") var noteWindowLocationX: Double = .nan
+            @AppStorage("noteWindowLocationY") var noteWindowLocationY: Double = .nan
+            
+            let origin = noteWindow.frame.origin
+            noteWindowLocationX = origin.x
+            noteWindowLocationY = origin.y
+
             noteWindow.orderOut(nil)
             return
         }

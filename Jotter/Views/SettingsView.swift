@@ -16,12 +16,25 @@ struct SettingsView: View {
     
     var body: some View {
         VStack(alignment: .leading) {
-            FontSelectionView(
-                selectedFont: appState.noteFont,
-                prefixText: "Note Font —"
-            )
+            VStack(alignment: .leading) {
+                Text("Settings").font(.headline)
+                FontSelectionView(
+                    selectedFont: appState.noteFont,
+                    prefixText: "Note Font —"
+                )
+            }
             
-            KeyboardShortcuts.Recorder("Show note shortcut", name: .showNotes)
+            Divider()
+                .padding(.bottom)
+            
+            VStack(alignment: .leading) {
+                Text("Shortcuts").font(.headline)
+                HStack {
+                    Text("Show Window")
+                    Spacer()
+                    KeyboardShortcuts.Recorder(for: .showNotes)
+                }
+            }
         }
         .padding()
     }

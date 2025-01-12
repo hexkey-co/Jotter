@@ -9,7 +9,7 @@ import AppKit
 import Foundation
 import SwiftUI
 
-class NoteWindow: FloatingNSWindow {
+class NoteWindow: FloatingNSWindow, NSWindowDelegate {
     private let FRAME_AUTOSAVE_NAME = "TrackerNoteWindow"
     
     @Published private var appState: AppState
@@ -38,8 +38,7 @@ class NoteWindow: FloatingNSWindow {
         self.setFrameAutosaveName(self.FRAME_AUTOSAVE_NAME)
         self.contentView = NSHostingView(rootView: self.noteView)
         
-        self.minSize = NSSize(width: 400, height: 400)
-        self.maxSize = NSSize(width: 1200, height: 1200)
+        self.delegate = self
     }
     
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
@@ -53,6 +52,17 @@ class NoteWindow: FloatingNSWindow {
             return true
         }
         return super.performKeyEquivalent(with: event)
+    }
+    
+    // Delegate method to constrain the window size
+    func windowWillResize(_ sender: NSWindow, to frameSize: NSSize) -> NSSize {
+        let minSize = NSSize(width: 400, height: 400)
+        let maxSize = NSSize(width: 600, height: 800)
+
+        let constrainedWidth = max(min(frameSize.width, maxSize.width), minSize.width)
+        let constrainedHeight = max(min(frameSize.height, maxSize.height), minSize.height)
+
+        return NSSize(width: constrainedWidth, height: constrainedHeight)
     }
 }
 

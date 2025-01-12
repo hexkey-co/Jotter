@@ -20,15 +20,15 @@ class SettingsWindow: NSWindow {
         self.settingsView = SettingsView(appState: appState)
         
         super.init(contentRect: NSRect(x: 0, y: 0, width: 400, height: 400),
-                   // No title bar
                    styleMask: [
                        .titled,
-                       .resizable,
                        .closable,
                        .fullSizeContentView,
                    ],
                    backing: .buffered,
                    defer: false)
+        
+        self.title = "\(APP_NAME) — Settings"
         
         self.isOpaque = false
         self.backgroundColor = NSColor.windowBackgroundColor

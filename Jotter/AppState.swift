@@ -78,7 +78,9 @@ class AppState: ObservableObject {
             self?.noteHistory = noteHistory
         })
     }
+
 }
+
 
 extension AppState {
     static func mock() -> AppState {
@@ -91,5 +93,9 @@ extension AppState {
             try! Entry(note: "hey man", date: date.addingTimeInterval(150)).insert(db)
         }
         return appState
+    }
+    
+    static func emptyMock() -> AppState {
+        .init()
     }
 }

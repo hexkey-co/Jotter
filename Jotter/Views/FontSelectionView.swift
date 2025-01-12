@@ -19,7 +19,12 @@ struct FontSelectionView: View {
     
     var body: some View {
         HStack {
-            Text("\(prefixText) \(selectedFont.displayName ?? selectedFont.fontName) \(String(format:"%.1f", selectedFont.pointSize))")
+            Text("\(prefixText) \(selectedFont.displayName ?? selectedFont.fontName) \(String(format:"%.1f", selectedFont.pointSize))"
+            )
+            // Ensure the text hugs the left
+            .frame(alignment: .leading)
+            // Push the button to the right
+            Spacer()
             
             Button(buttonText) {
                 if !NSFontPanel.shared.isVisible {
@@ -34,7 +39,9 @@ struct FontSelectionView: View {
                 NSFontPanel.shared.orderBack(nil)
             }
         }
-        .fixedSize()
+        // Ensures the Spacer works when FontSelectionView
+        // is embedded in other views
+        .frame(maxWidth: .infinity)
     }
 }
 
