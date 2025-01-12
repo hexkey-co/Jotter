@@ -9,6 +9,7 @@ import Foundation
 import Combine
 
 class WindowManager {
+    
     private let noteWindow: NoteWindow
     private let historyWindow: HistoryWindow
     private let settingsWindow: SettingsWindow
@@ -24,22 +25,10 @@ class WindowManager {
     }
     
     @objc func showNoteWindow() {
-        if historyWindow.isVisible {
-            historyWindow.fadeOut()
-        }
-        if settingsWindow.isVisible {
-            settingsWindow.fadeOut()
-        }
         noteWindow.showInCenterScreen()
     }
     
     @objc func showHistoryWindow() {
-        if noteWindow.isVisible {
-            noteWindow.fadeOut()
-        }
-        if settingsWindow.isVisible {
-            settingsWindow.fadeOut()
-        }
         historyWindow.showInCenterScreen()
     }
     
@@ -47,20 +36,19 @@ class WindowManager {
         settingsWindow.showInCenterScreen()
     }
     
-    @objc func softCloseNoteWindow() {
-        if noteWindow.isVisible {
-            noteWindow.fadeOut()
+    @objc func closeCurrentWindow() {
+        if noteWindow.isKeyWindow {
+            noteWindow.orderOut(nil)
+            return
         }
-    }
-    
-    @objc func softCloseHistoryWindow() {
-        if historyWindow.isVisible {
-            historyWindow.fadeOut()
+        if historyWindow.isKeyWindow {
+            historyWindow.orderOut(nil)
+            return
         }
-    }
-    
-    @objc func softCloseCurrentWindow() {
-        softCloseNoteWindow()
-        softCloseHistoryWindow()
+        if settingsWindow.isKeyWindow {
+            settingsWindow.orderOut(nil)
+            return
+        }
+        
     }
 }

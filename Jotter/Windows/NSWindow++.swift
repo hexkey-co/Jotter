@@ -23,19 +23,4 @@ extension NSWindow {
         self.makeKeyAndOrderFront(nil)
         NSApplication.shared.activate()
     }
-    
-    func fadeOut() {
-        if FADE_OUT_ENABLED {
-            NSAnimationContext.runAnimationGroup { context in
-                context.duration = 0.25
-                context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-                self.animator().alphaValue = 0
-            } completionHandler: {
-                self.orderOut(nil)
-                self.alphaValue = 1
-            }
-        } else {
-            self.orderOut(nil)
-        }
-    }
 }
