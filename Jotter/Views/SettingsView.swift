@@ -6,7 +6,7 @@
 //
 
 import SwiftUI
-import ShortcutRecorder
+import KeyboardShortcuts
 
 struct SettingsView: View {
     
@@ -20,9 +20,8 @@ struct SettingsView: View {
                 selectedFont: appState.noteFont,
                 prefixText: "Note Font —"
             )
-            // TODO: add shortcut recording: copy from
-            // * https://github.com/pablopunk/SwiftShift
-            // * https://github.com/pablopunk/SwiftShift/blob/main/Swift%20Shift/src/View/ShortcutView.swift
+            
+            KeyboardShortcuts.Recorder("Show note shortcut", name: .showNotes)
         }
         .padding()
     }

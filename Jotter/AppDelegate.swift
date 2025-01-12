@@ -10,6 +10,7 @@ import Carbon
 import Cocoa
 import SwiftUI
 import HotKey
+import KeyboardShortcuts
 
 class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: - Class Variables
@@ -52,6 +53,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         
         showAppHotKey = HotKey(key: .init(carbonKeyCode: 41 /* ç */)!, modifiers: [.shift, .command])
         showAppHotKey.keyDownHandler = {
+            self.windowManager.showNoteWindow()
+        }
+        
+        KeyboardShortcuts.onKeyDown(for: .showNotes) {
             self.windowManager.showNoteWindow()
         }
     }
