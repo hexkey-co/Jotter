@@ -114,9 +114,6 @@ class Entry:
                 .opacity(lineIsHovered ? 1.0 : 0.0)
                 .buttonStyle(.borderless)
             }
-            
-            //                .frame(maxWidth: .infinity, alignment: .trailing)
-            
             .onHover { hovered in
                 lineIsHovered = hovered
             }

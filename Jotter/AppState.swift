@@ -79,16 +79,18 @@ class AppState: ObservableObject {
         })
     }
 
-    private func fetchAllEntries() throws -> [Entry] {
+    private func fetchAllEntries(dateRange: (from: Date, to: Date)? = nil) throws -> [Entry] {
         try dbQueue.read { db in
-            try Entry
-                .order(Column("date"))
-                .fetchAll(db)
+            var query = Entry.order(Column("date"))
+            if let range = dateRange {
+                query = query.filter(Column("date") >= range.from && Column("date") <= range.to)
+            }
+            return try query.fetchAll(db)
         }
     }
 
-    private func encodeHistory(as format: SupportedExtensions) throws -> Data {
-        let entries = try fetchAllEntries()
+    private func encodeHistory(as format: SupportedExtensions, interval: ExportTimeInterval) throws -> Data {
+        let entries = try fetchAllEntries(dateRange: interval.dateRange)
 
         switch format {
         case .json:
@@ -112,7 +114,7 @@ class AppState: ObservableObject {
         }
     }
 
-    func exportData(format: SupportedExtensions = .json) {
+    func exportData(format: SupportedExtensions = .json, interval: ExportTimeInterval = .allTime) {
         let savePanel = NSSavePanel()
         savePanel.allowedContentTypes = [format.typeIdentifier]
         savePanel.nameFieldStringValue = exportFilename(format)
@@ -122,7 +124,7 @@ class AppState: ObservableObject {
             guard response == .OK, let url = savePanel.url else { return }
 
             do {
-                let data = try self.encodeHistory(as: format)
+                let data = try self.encodeHistory(as: format, interval: interval)
                 try data.write(to: url)
             } catch {
                 let alert = NSAlert()
@@ -141,7 +143,7 @@ class AppState: ObservableObject {
 enum SupportedExtensions: String {
     case json = "json"
     case txt = "txt"
-    
+
     var dotted: String {
         switch self {
         case .json:
@@ -150,11 +152,39 @@ enum SupportedExtensions: String {
             return ".txt"
         }
     }
-    
+
     var typeIdentifier: UTType {
         switch self {
         case .json: return UTType.json
         case .txt: return UTType.plainText
+        }
+    }
+}
+
+enum ExportTimeInterval {
+    case allTime
+    case last24Hours
+    case yesterday
+    case last7Days
+    case custom(from: Date, to: Date)
+
+    var dateRange: (from: Date, to: Date)? {
+        let now = Date()
+        let calendar = Calendar.current
+
+        switch self {
+        case .allTime:
+            return nil
+        case .last24Hours:
+            return (from: now.addingTimeInterval(-24 * 60 * 60), to: now)
+        case .yesterday:
+            let startOfToday = calendar.startOfDay(for: now)
+            let startOfYesterday = calendar.date(byAdding: .day, value: -1, to: startOfToday)!
+            return (from: startOfYesterday, to: startOfToday)
+        case .last7Days:
+            return (from: now.addingTimeInterval(-7 * 24 * 60 * 60), to: now)
+        case .custom(let from, let to):
+            return (from: from, to: to)
         }
     }
 }
