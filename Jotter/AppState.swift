@@ -8,9 +8,9 @@
 import Foundation
 import Combine
 import SwiftUI
+import UniformTypeIdentifiers
 
 import GRDB
-import RichTextKit
 
 class AppState: ObservableObject {
     @Published var noteContent: String = .init()
@@ -79,8 +79,71 @@ class AppState: ObservableObject {
         })
     }
 
+    private func encodeHistoryAsJson() throws -> Data {
+        let entries = try dbQueue.read { db in
+            try Entry
+                .order(Column("date"))
+                .fetchAll(db)
+        }
+
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        encoder.dateEncodingStrategy = .iso8601
+        return try encoder.encode(entries)
+    }
+
+    func exportData() {
+        let savePanel = NSSavePanel()
+        savePanel.allowedContentTypes = [.json]
+        savePanel.nameFieldStringValue = exportFilename(.json)
+        savePanel.message = "Export your Jotter history"
+
+        savePanel.begin { response in
+            guard response == .OK, let url = savePanel.url else { return }
+
+            do {
+                let data = try self.encodeHistoryAsJson()
+                try data.write(to: url)
+            } catch {
+                let alert = NSAlert()
+                alert.messageText = "Export Failed"
+                alert.informativeText = error.localizedDescription
+                alert.alertStyle = .critical
+                alert.addButton(withTitle: "OK")
+                alert.runModal()
+            }
+        }
+    }
+    
 }
 
+
+enum SupportedExtensions: String {
+    case json = "json"
+    case txt = "txt"
+    
+    var dotted: String {
+        switch self {
+        case .json:
+            return ".json"
+        case .txt:
+            return ".txt"
+        }
+    }
+    
+    var typeIdentifier: UTType {
+        switch self {
+        case .json: return UTType.json
+        case .txt: return UTType.plainText
+        }
+    }
+}
+
+func exportFilename(_ ext: SupportedExtensions) -> String {
+    let dateFormatter = DateFormatter()
+    dateFormatter.dateFormat = "yyyy_MM_dd"
+    return "jotter_export_\(dateFormatter.string(from: .now))\(ext.dotted)"
+}
 
 extension AppState {
     static func mock() -> AppState {

@@ -10,6 +10,7 @@ import Carbon
 import Cocoa
 import SwiftUI
 import KeyboardShortcuts
+import UniformTypeIdentifiers
 
 class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: - Class Variables
@@ -112,6 +113,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(NSMenuItem(title: "Show", action: #selector(showNoteWindow), keyEquivalent: ""))
         menu.addItem(NSMenuItem(title: "History", action: #selector(showHistoryWindow), keyEquivalent: ""))
         menu.addItem(NSMenuItem(title: "Settings", action: #selector(showSettingsWindow), keyEquivalent: ""))
+        menu.addItem(NSMenuItem.separator())
+        menu.addItem(NSMenuItem(title: "Export History...", action: #selector(exportHistory), keyEquivalent: ""))
+        menu.addItem(NSMenuItem.separator())
         menu.addItem(NSMenuItem(title: "Quit", action: #selector(quit), keyEquivalent: ""))
         statusItem.menu = menu
 
@@ -131,6 +135,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     
     @objc func showSettingsWindow() {
         windowManager.showSettingsWindow()
+    }
+
+    @objc func exportHistory() {
+        appState.exportData()
     }
 
     @objc func quit() {

@@ -7,11 +7,12 @@
 
 import SwiftUI
 import KeyboardShortcuts
+import UniformTypeIdentifiers
 
 struct SettingsView: View {
-    
+
     @StateObject var appState: AppState
-    
+
     @State private var fontPickerDelegate: FontPickerDelegate?
     
     var body: some View {
@@ -35,11 +36,21 @@ struct SettingsView: View {
                     KeyboardShortcuts.Recorder(for: .showNotes)
                 }
             }
+            
+            Divider()
+                .padding(.bottom)
+            
+            VStack(alignment: .leading) {
+                Text("Export").font(.headline)
+                Button("Export History") {
+                    appState.exportData()
+                }
+            }
         }
         .padding()
     }
-    
 }
+
 
 #Preview {
     SettingsView(appState: .mock())
