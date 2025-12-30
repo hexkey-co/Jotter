@@ -79,30 +79,50 @@ class AppState: ObservableObject {
         })
     }
 
-    private func encodeHistoryAsJson() throws -> Data {
-        let entries = try dbQueue.read { db in
+    private func fetchAllEntries() throws -> [Entry] {
+        try dbQueue.read { db in
             try Entry
                 .order(Column("date"))
                 .fetchAll(db)
         }
-
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        encoder.dateEncodingStrategy = .iso8601
-        return try encoder.encode(entries)
     }
 
-    func exportData() {
+    private func encodeHistory(as format: SupportedExtensions) throws -> Data {
+        let entries = try fetchAllEntries()
+
+        switch format {
+        case .json:
+            struct ExportEntry: Encodable {
+                let note: String
+                let date: Date
+            }
+            let exportEntries = entries.map { ExportEntry(note: $0.note, date: $0.date) }
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+            encoder.dateEncodingStrategy = .iso8601
+            return try encoder.encode(exportEntries)
+
+        case .txt:
+            let dateFormatter = DateFormatter()
+            dateFormatter.dateFormat = "HH:mm @ yyyy-MM-dd"
+            let text = entries
+                .map { "\(dateFormatter.string(from: $0.date)) — \($0.note)" }
+                .joined(separator: "\n\n---\n\n")
+            return text.data(using: .utf8) ?? Data()
+        }
+    }
+
+    func exportData(format: SupportedExtensions = .json) {
         let savePanel = NSSavePanel()
-        savePanel.allowedContentTypes = [.json]
-        savePanel.nameFieldStringValue = exportFilename(.json)
+        savePanel.allowedContentTypes = [format.typeIdentifier]
+        savePanel.nameFieldStringValue = exportFilename(format)
         savePanel.message = "Export your Jotter history"
 
         savePanel.begin { response in
             guard response == .OK, let url = savePanel.url else { return }
 
             do {
-                let data = try self.encodeHistoryAsJson()
+                let data = try self.encodeHistory(as: format)
                 try data.write(to: url)
             } catch {
                 let alert = NSAlert()

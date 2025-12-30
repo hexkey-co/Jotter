@@ -14,7 +14,8 @@ struct SettingsView: View {
     @StateObject var appState: AppState
 
     @State private var fontPickerDelegate: FontPickerDelegate?
-    
+    @State private var exportFormat: SupportedExtensions = .json
+
     var body: some View {
         VStack(alignment: .leading) {
             VStack(alignment: .leading) {
@@ -42,8 +43,16 @@ struct SettingsView: View {
             
             VStack(alignment: .leading) {
                 Text("Export").font(.headline)
-                Button("Export History") {
-                    appState.exportData()
+                HStack {
+                    Picker("Format:", selection: $exportFormat) {
+                        Text(".json").tag(SupportedExtensions.json)
+                        Text(".txt").tag(SupportedExtensions.txt)
+                    }
+                    .fixedSize()
+
+                    Button("Export History") {
+                        appState.exportData(format: exportFormat)
+                    }
                 }
             }
         }
