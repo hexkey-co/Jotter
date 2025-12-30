@@ -4,10 +4,10 @@
     {
       "identity" : "grdb.swift",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/groue/GRDB.swift.git",
+      "location" : "https://github.com/groue/GRDB.swift",
       "state" : {
-        "revision" : "84d25dfc9dc1766feb8c80fb04b9f7e2337fb83e",
-        "version" : "7.0.0-beta.6"
+        "revision" : "aa0079aeb82a4bf00324561a40bffe68c6fe1c26",
+        "version" : "7.9.0"
       }
     },
     {

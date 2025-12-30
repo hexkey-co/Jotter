@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import RichTextKit
 
 struct NoteView: View {
 

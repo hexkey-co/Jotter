@@ -51,7 +51,8 @@ class Entry:
         let entry: Entry
         @StateObject var appState: AppState
         
-        @State private var isHovered: Bool = false
+        @State private var lineIsHovered: Bool = false
+        @State private var showCopiedFeedback = false
         
         let dateFormatter = {
             var formatter = DateFormatter()
@@ -61,6 +62,10 @@ class Entry:
 
         var body: some SwiftUI.View {
             HStack {
+                Text("\(dateFormatter.string(from: entry.date))")
+                    .fontDesign(.monospaced)
+                    .font(.system(size: 12.0))
+                
                 Text(entry.note)
                     .fontDesign(.rounded)
                     .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -70,11 +75,34 @@ class Entry:
                     // Not quite sure why I need to clear the contents before setting the string
                     clipboard.clearContents()
                     clipboard.setString(entry.note, forType: .string)
+                    
+                    showCopiedFeedback = true
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                        showCopiedFeedback = false
+                    }
                 } label: {
-                    Image(systemName: "document.on.document")
+                    if showCopiedFeedback {
+                        Image(systemName: "checkmark")
+                    } else {
+                        Image(systemName: "document.on.document")
+                    }
                 }
-                .disabled(!isHovered)
+                .opacity(lineIsHovered ? 1.0 : 0.0)
                 .buttonStyle(.borderless)
+                .overlay(alignment: .trailing) {
+                    if showCopiedFeedback {
+                        Text("Copied")
+                            .font(.caption)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(.thinMaterial)
+                            .cornerRadius(4)
+                            .offset(x: -20)
+                            .transition(.opacity)
+                            .fixedSize()
+                    }
+                }
+                .animation(.easeInOut(duration: 0.3), value: showCopiedFeedback)
                 
                 Button {
                     try! appState.dbQueue.write { db -> Void in
@@ -83,15 +111,14 @@ class Entry:
                 } label: {
                     Image(systemName: "trash")
                 }
-                .disabled(!isHovered)
+                .opacity(lineIsHovered ? 1.0 : 0.0)
                 .buttonStyle(.borderless)
-                
-                Text("\(dateFormatter.string(from: entry.date))")
-                    .fontDesign(.monospaced)
-
             }
+            
+            //                .frame(maxWidth: .infinity, alignment: .trailing)
+            
             .onHover { hovered in
-                isHovered = hovered
+                lineIsHovered = hovered
             }
         }
     }
