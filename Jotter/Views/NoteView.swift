@@ -32,7 +32,7 @@ struct NoteView: View {
                      .scrollIndicators(.never)
                      .padding(.bottom)
                      .font(.init(appState.noteFont.wrappedValue as CTFont))
-            
+
             Text("\(username) ~ \(dateFormatter.string(from: Date()))")
                 .frame(maxWidth: .infinity, alignment: .bottomTrailing)
         }
@@ -40,6 +40,14 @@ struct NoteView: View {
         // Hack to make the tight borders of the editor not look actually tight
         .background(Color(nsColor: NSColor.textBackgroundColor))
         .clipShape(.rect(cornerRadius: 8.0))
+        .alert("Save Failed", isPresented: .init(
+            get: { appState.saveError != nil },
+            set: { if !$0 { appState.saveError = nil } }
+        )) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text(appState.saveError ?? "")
+        }
     }
 }
 

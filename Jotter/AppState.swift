@@ -20,7 +20,8 @@ private static let NOTES_DB_NAME = "notes.sqlite"
 class AppState: ObservableObject {
     @Published var noteContent: String = .init()
     @Published var noteHistory: [Entry] = .init()
-    
+    @Published var saveError: String?
+
     @AppStorage("noteFontName") private var fontName: String = NSFont.systemFont(ofSize: DEFAULT_FONT_SIZE).fontName
     @AppStorage("noteFontSize") private var fontSize: Double = DEFAULT_FONT_SIZE
     @Published private(set) var _noteFont: NSFont = .systemFont(ofSize: DEFAULT_FONT_SIZE)
@@ -34,10 +35,21 @@ class AppState: ObservableObject {
             }
         )
     }
-    
+
     let dbQueue: DatabaseQueue
     private var cancellableHistoryObservation: AnyDatabaseCancellable?
-    
+
+    private func showFatalError(_ title: String, message: String) -> Never {
+        logger.error("\(title): \(message)")
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = message
+        alert.alertStyle = .critical
+        alert.addButton(withTitle: "Quit")
+        alert.runModal()
+        fatalError("\(title): \(message)")
+    }
+
     init() {
         logger.info("Initializing AppState")
 
@@ -45,29 +57,42 @@ class AppState: ObservableObject {
         let appSupportURL = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("Jotter")
 
-        try! fileManager.createDirectory(at: appSupportURL, withIntermediateDirectories: true)
+        do {
+            try fileManager.createDirectory(at: appSupportURL, withIntermediateDirectories: true)
+        } catch {
+            showFatalError("Initialization Failed", message: "Cannot create application support directory: \(error.localizedDescription)")
+        }
 
         let dbURL = appSupportURL.appendingPathComponent(NOTES_DB_NAME)
         logger.info("Database location: \(dbURL.path, privacy: .public)")
 
-        self.dbQueue = try! DatabaseQueue(path: dbURL.path)
-        try! dbQueue.write { db in
-            #if DEBUG
-            if try! db.tableExists("entry") {
-                logger.debug("[DEBUG MODE] Dropping existing 'entry' table")
-                try db.drop(table: "entry")
-            }
-            #endif
-            if !(try! db.tableExists("entry")) {
-                logger.info("Creating 'entry' table")
-                try db.create(table: "entry") { table in
-                    table.column("id", .text).primaryKey()
-                    table.column("date", .datetime).notNull()
-                    table.column("note", .text).notNull()
+        do {
+            self.dbQueue = try DatabaseQueue(path: dbURL.path)
+        } catch {
+            showFatalError("Database Initialization Failed", message: "Cannot initialize database: \(error.localizedDescription)")
+        }
+
+        do {
+            try dbQueue.write { db in
+                #if DEBUG
+                if try db.tableExists("entry") {
+                    logger.debug("[DEBUG MODE] Dropping existing 'entry' table")
+                    try db.drop(table: "entry")
                 }
-            } else {
-                logger.debug("'entry' table already exists")
+                #endif
+                if !(try db.tableExists("entry")) {
+                    logger.info("Creating 'entry' table")
+                    try db.create(table: "entry") { table in
+                        table.column("id", .text).primaryKey()
+                        table.column("date", .datetime).notNull()
+                        table.column("note", .text).notNull()
+                    }
+                } else {
+                    logger.debug("'entry' table already exists")
+                }
             }
+        } catch {
+            showFatalError("Database Setup Failed", message: "Cannot setup database schema: \(error.localizedDescription)")
         }
 
         logger.debug("Setting up history observation")
@@ -75,18 +100,25 @@ class AppState: ObservableObject {
 
         logger.info("AppState initialization complete")
     }
-    
-    
+
+
     func saveNoteContent() {
-        if !noteContent.isEmpty {
-            let entry = Entry(note: noteContent)
-            try! dbQueue.write { db in
-                try! entry.insert(db)
+        do {
+            if !noteContent.isEmpty {
+                let entry = Entry(note: noteContent)
+                try dbQueue.write { db in
+                    try entry.insert(db)
+                }
+                noteContent = ""
+                saveError = nil
+                logger.debug("Note saved successfully")
             }
-            noteContent = ""
+        } catch {
+            logger.error("Failed to save note: \(error.localizedDescription)")
+            saveError = error.localizedDescription
         }
     }
-    
+
     // Super weird but works, I'm also unsure how performant this is
     func observeHistory() {
         let observation = ValueObservation.tracking { db in
@@ -95,9 +127,15 @@ class AppState: ObservableObject {
                 .limit(1000) // TODO: figure out pagination
                 .fetchAll(db)
         }
-        cancellableHistoryObservation = observation.start(in: dbQueue, onError: { _ in /* TODO: handle error */}, onChange: { [weak self] noteHistory in
-            self?.noteHistory = noteHistory
-        })
+        cancellableHistoryObservation = observation.start(
+            in: dbQueue,
+            onError: { error in
+                logger.error("Failed to observe history: \(error.localizedDescription)")
+            },
+            onChange: { [weak self] noteHistory in
+                self?.noteHistory = noteHistory
+            }
+        )
     }
 
     private func fetchAllEntries(dateRange: (from: Date, to: Date)? = nil) throws -> [Entry] {
@@ -157,7 +195,7 @@ class AppState: ObservableObject {
             }
         }
     }
-    
+
 }
 
 
@@ -228,7 +266,7 @@ extension AppState {
         }
         return appState
     }
-    
+
     static func emptyMock() -> AppState {
         .init()
     }

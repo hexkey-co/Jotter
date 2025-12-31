@@ -7,6 +7,9 @@
 
 import SwiftUI
 import GRDB
+import OSLog
+
+private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.jotter", category: "Entry")
 
 class Entry:
         Identifiable,
@@ -50,15 +53,30 @@ class Entry:
     struct View: SwiftUI.View {
         let entry: Entry
         @StateObject var appState: AppState
-        
+
         @State private var lineIsHovered: Bool = false
         @State private var showCopiedFeedback = false
+        @State private var showDeleteError = false
+        @State private var deleteErrorMessage = ""
         
         let dateFormatter = {
             var formatter = DateFormatter()
             formatter.dateFormat = "HH:mm @ yyyy-MM-dd"
             return formatter
         }()
+
+        private func deleteEntry() {
+            do {
+                try appState.dbQueue.write { db -> Void in
+                    try entry.delete(db)
+                }
+                logger.debug("Entry deleted successfully")
+            } catch {
+                logger.error("Failed to delete entry: \(error.localizedDescription)")
+                deleteErrorMessage = error.localizedDescription
+                showDeleteError = true
+            }
+        }
 
         var body: some SwiftUI.View {
             HStack {
@@ -105,9 +123,7 @@ class Entry:
                 .animation(.easeInOut(duration: 0.3), value: showCopiedFeedback)
                 
                 Button {
-                    try! appState.dbQueue.write { db -> Void in
-                        try! entry.delete(db)
-                    }
+                    deleteEntry()
                 } label: {
                     Image(systemName: "trash")
                 }
@@ -116,6 +132,11 @@ class Entry:
             }
             .onHover { hovered in
                 lineIsHovered = hovered
+            }
+            .alert("Delete Failed", isPresented: $showDeleteError) {
+                Button("OK", role: .cancel) { }
+            } message: {
+                Text(deleteErrorMessage)
             }
         }
     }
