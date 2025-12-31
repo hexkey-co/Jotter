@@ -9,8 +9,13 @@ import Foundation
 import Combine
 import SwiftUI
 import UniformTypeIdentifiers
+import OSLog
 
 import GRDB
+
+private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.jotter", category: "AppState")
+
+private static let NOTES_DB_NAME = "notes.sqlite"
 
 class AppState: ObservableObject {
     @Published var noteContent: String = .init()
@@ -34,25 +39,41 @@ class AppState: ObservableObject {
     private var cancellableHistoryObservation: AnyDatabaseCancellable?
     
     init() {
-        // TODO: find proper location for DB
-        self.dbQueue = try! DatabaseQueue(path: "test.sqlite")
+        logger.info("Initializing AppState")
+
+        let fileManager = FileManager.default
+        let appSupportURL = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Jotter")
+
+        try! fileManager.createDirectory(at: appSupportURL, withIntermediateDirectories: true)
+
+        let dbURL = appSupportURL.appendingPathComponent(NOTES_DB_NAME)
+        logger.info("Database location: \(dbURL.path, privacy: .public)")
+
+        self.dbQueue = try! DatabaseQueue(path: dbURL.path)
         try! dbQueue.write { db in
             #if DEBUG
             if try! db.tableExists("entry") {
+                logger.debug("[DEBUG MODE] Dropping existing 'entry' table")
                 try db.drop(table: "entry")
             }
             #endif
             if !(try! db.tableExists("entry")) {
+                logger.info("Creating 'entry' table")
                 try db.create(table: "entry") { table in
                     table.column("id", .text).primaryKey()
                     table.column("date", .datetime).notNull()
                     table.column("note", .text).notNull()
                 }
+            } else {
+                logger.debug("'entry' table already exists")
             }
         }
 
-        // hmmmm
+        logger.debug("Setting up history observation")
         observeHistory()
+
+        logger.info("AppState initialization complete")
     }
     
     
