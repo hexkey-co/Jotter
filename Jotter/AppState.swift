@@ -36,7 +36,7 @@ class AppState: ObservableObject {
 
     @Published var noteContent: String = .init()
     @Published var noteHistory: [Entry] = .init()
-    @Published var saveError: String?
+    @Published var lastError: AppError?
 
     // History filtering
     @Published var historyFilterType: HistoryFilterType = .allTime
@@ -127,12 +127,12 @@ class AppState: ObservableObject {
                     try entry.insert(db)
                 }
                 noteContent = ""
-                saveError = nil
+                lastError = nil
                 logger.debug("Note saved successfully")
             }
         } catch {
             logger.error("Failed to save note: \(error.localizedDescription)")
-            saveError = error.localizedDescription
+            lastError = .saveFailed(error.localizedDescription)
         }
     }
 
@@ -248,19 +248,19 @@ class AppState: ObservableObject {
         savePanel.nameFieldStringValue = format.exportFilename()
         savePanel.message = "Export your Jotter history"
 
-        savePanel.begin { response in
+        savePanel.begin { [weak self] response in
             guard response == .OK, let url = savePanel.url else { return }
 
             do {
-                let data = try self.encodeHistory(as: format, interval: interval)
+                let data = try self?.encodeHistory(as: format, interval: interval) ?? Data()
                 try data.write(to: url)
+                logger.debug("Export successful to \(url.path)")
             } catch {
-                let alert = NSAlert()
-                alert.messageText = "Export Failed"
-                alert.informativeText = error.localizedDescription
-                alert.alertStyle = .critical
-                alert.addButton(withTitle: "OK")
-                alert.runModal()
+                logger.error("Failed to export data: \(error.localizedDescription)")
+                // Update error on main thread since it's @Published
+                DispatchQueue.main.async {
+                    self?.lastError = .exportFailed(error.localizedDescription)
+                }
             }
         }
     }
@@ -278,6 +278,7 @@ class AppState: ObservableObject {
 }
 
 extension AppState {
+    #if DEBUG
     static func mock() -> AppState {
         let appState = AppState()
         try! appState.dbQueue.write { db in
@@ -309,4 +310,5 @@ extension AppState {
     static func emptyMock() -> AppState {
         .init()
     }
+    #endif
 }
