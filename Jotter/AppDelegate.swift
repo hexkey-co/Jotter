@@ -12,6 +12,17 @@ import SwiftUI
 import KeyboardShortcuts
 import UniformTypeIdentifiers
 
+// Configuration for export menu items
+private class ExportConfig {
+    let format: SupportedExtensions
+    let interval: ExportTimeInterval?
+
+    init(format: SupportedExtensions, interval: ExportTimeInterval?) {
+        self.format = format
+        self.interval = interval
+    }
+}
+
 class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: - Class Variables
 
@@ -115,24 +126,31 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         let exportSubmenu = NSMenu()
 
+        // Helper to create export menu items
+        func createExportItem(title: String, format: SupportedExtensions, interval: ExportTimeInterval?) -> NSMenuItem {
+            let item = NSMenuItem(title: title, action: #selector(handleExport(_:)), keyEquivalent: "")
+            item.representedObject = ExportConfig(format: format, interval: interval)
+            return item
+        }
+
         // JSON submenu
         let jsonSubmenu = NSMenu()
-        jsonSubmenu.addItem(NSMenuItem(title: "All Time", action: #selector(exportJSONAllTime), keyEquivalent: ""))
-        jsonSubmenu.addItem(NSMenuItem(title: "Last 24 Hours", action: #selector(exportJSONLast24Hours), keyEquivalent: ""))
-        jsonSubmenu.addItem(NSMenuItem(title: "Yesterday", action: #selector(exportJSONYesterday), keyEquivalent: ""))
-        jsonSubmenu.addItem(NSMenuItem(title: "Last 7 Days", action: #selector(exportJSONLast7Days), keyEquivalent: ""))
-        jsonSubmenu.addItem(NSMenuItem(title: "Custom...", action: #selector(exportJSONCustom), keyEquivalent: ""))
+        jsonSubmenu.addItem(createExportItem(title: "All Time", format: .json, interval: .allTime))
+        jsonSubmenu.addItem(createExportItem(title: "Last 24 Hours", format: .json, interval: .last24Hours))
+        jsonSubmenu.addItem(createExportItem(title: "Yesterday", format: .json, interval: .yesterday))
+        jsonSubmenu.addItem(createExportItem(title: "Last 7 Days", format: .json, interval: .last7Days))
+        jsonSubmenu.addItem(createExportItem(title: "Custom...", format: .json, interval: nil))
         let jsonMenuItem = NSMenuItem(title: "as .json", action: nil, keyEquivalent: "")
         jsonMenuItem.submenu = jsonSubmenu
         exportSubmenu.addItem(jsonMenuItem)
 
         // TXT submenu
         let txtSubmenu = NSMenu()
-        txtSubmenu.addItem(NSMenuItem(title: "All Time", action: #selector(exportTXTAllTime), keyEquivalent: ""))
-        txtSubmenu.addItem(NSMenuItem(title: "Last 24 Hours", action: #selector(exportTXTLast24Hours), keyEquivalent: ""))
-        txtSubmenu.addItem(NSMenuItem(title: "Yesterday", action: #selector(exportTXTYesterday), keyEquivalent: ""))
-        txtSubmenu.addItem(NSMenuItem(title: "Last 7 Days", action: #selector(exportTXTLast7Days), keyEquivalent: ""))
-        txtSubmenu.addItem(NSMenuItem(title: "Custom...", action: #selector(exportTXTCustom), keyEquivalent: ""))
+        txtSubmenu.addItem(createExportItem(title: "All Time", format: .txt, interval: .allTime))
+        txtSubmenu.addItem(createExportItem(title: "Last 24 Hours", format: .txt, interval: .last24Hours))
+        txtSubmenu.addItem(createExportItem(title: "Yesterday", format: .txt, interval: .yesterday))
+        txtSubmenu.addItem(createExportItem(title: "Last 7 Days", format: .txt, interval: .last7Days))
+        txtSubmenu.addItem(createExportItem(title: "Custom...", format: .txt, interval: nil))
         let txtMenuItem = NSMenuItem(title: "as .txt", action: nil, keyEquivalent: "")
         txtMenuItem.submenu = txtSubmenu
         exportSubmenu.addItem(txtMenuItem)
@@ -163,65 +181,33 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         windowManager.showSettingsWindow()
     }
 
-    // JSON export methods
-    @objc func exportJSONAllTime() {
-        appState.exportData(format: .json, interval: .allTime)
-    }
+    // MARK: - Export Handling
 
-    @objc func exportJSONLast24Hours() {
-        appState.exportData(format: .json, interval: .last24Hours)
-    }
+    @objc func handleExport(_ sender: NSMenuItem) {
+        guard let config = sender.representedObject as? ExportConfig else { return }
 
-    @objc func exportJSONYesterday() {
-        appState.exportData(format: .json, interval: .yesterday)
-    }
+        if let interval = config.interval {
+            // Direct export with predefined interval
+            appState.exportData(format: config.format, interval: interval)
+        } else {
+            // Show custom interval window
+            customIntervalWindow?.close()
+            customIntervalWindow = nil
 
-    @objc func exportJSONLast7Days() {
-        appState.exportData(format: .json, interval: .last7Days)
-    }
-
-    @objc func exportJSONCustom() {
-        showCustomIntervalWindow(format: .json)
-    }
-
-    // TXT export methods
-    @objc func exportTXTAllTime() {
-        appState.exportData(format: .txt, interval: .allTime)
-    }
-
-    @objc func exportTXTLast24Hours() {
-        appState.exportData(format: .txt, interval: .last24Hours)
-    }
-
-    @objc func exportTXTYesterday() {
-        appState.exportData(format: .txt, interval: .yesterday)
-    }
-
-    @objc func exportTXTLast7Days() {
-        appState.exportData(format: .txt, interval: .last7Days)
-    }
-
-    @objc func exportTXTCustom() {
-        showCustomIntervalWindow(format: .txt)
-    }
-
-    private func showCustomIntervalWindow(format: SupportedExtensions) {
-        customIntervalWindow?.close()
-        customIntervalWindow = nil
-
-        let window = CustomIntervalWindow(
-            appState: appState,
-            format: format,
-            onExport: { [weak self] from, to in
-                self?.appState.exportData(format: format, interval: .custom(from: from, to: to))
-                self?.customIntervalWindow?.close()
-            },
-            onClose: { [weak self] in
-                self?.customIntervalWindow = nil
-            }
-        )
-        customIntervalWindow = window
-        window.makeKeyAndOrderFront(nil)
+            let window = CustomIntervalWindow(
+                appState: appState,
+                format: config.format,
+                onExport: { [weak self] from, to in
+                    self?.appState.exportData(format: config.format, interval: .custom(from: from, to: to))
+                    self?.customIntervalWindow?.close()
+                },
+                onClose: { [weak self] in
+                    self?.customIntervalWindow = nil
+                }
+            )
+            customIntervalWindow = window
+            window.makeKeyAndOrderFront(nil)
+        }
     }
 
     @objc func quit() {
