@@ -112,7 +112,7 @@ class AppState: ObservableObject {
     func observeHistory() {
         let observation = ValueObservation.tracking { db in
             try Entry
-                .order(Column("date"))
+                .order(Column("date").desc)
                 .limit(1000) // TODO: figure out pagination
                 .fetchAll(db)
         }
@@ -129,7 +129,7 @@ class AppState: ObservableObject {
 
     private func fetchAllEntries(dateRange: (from: Date, to: Date)? = nil) throws -> [Entry] {
         try dbQueue.read { db in
-            var query = Entry.order(Column("date"))
+            var query = Entry.order(Column("date").desc)
             if let range = dateRange {
                 query = query.filter(Column("date") >= range.from && Column("date") <= range.to)
             }
