@@ -15,10 +15,6 @@ import UniformTypeIdentifiers
 class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: - Class Variables
 
-    /// The application window
-    var noteWindow: NSWindow?
-    var historyWindow: NSWindow?
-
     var windowManager: WindowManager!
 
     /// The menu bar item

@@ -52,15 +52,15 @@ class Entry:
     
     struct View: SwiftUI.View {
         let entry: Entry
-        @StateObject var appState: AppState
+        @ObservedObject var appState: AppState
 
         @State private var lineIsHovered: Bool = false
         @State private var showCopiedFeedback = false
         @State private var showDeleteError = false
         @State private var deleteErrorMessage = ""
-        
-        let dateFormatter = {
-            var formatter = DateFormatter()
+
+        private static let dateFormatter: DateFormatter = {
+            let formatter = DateFormatter()
             formatter.dateFormat = "HH:mm @ yyyy-MM-dd"
             return formatter
         }()
@@ -80,7 +80,7 @@ class Entry:
 
         var body: some SwiftUI.View {
             HStack {
-                Text("\(dateFormatter.string(from: entry.date))")
+                Text("\(Self.dateFormatter.string(from: entry.date))")
                     .fontDesign(.monospaced)
                     .font(.system(size: 12.0))
                 

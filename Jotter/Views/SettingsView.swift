@@ -13,42 +13,34 @@ struct SettingsView: View {
 
     @StateObject var appState: AppState
 
-    @State private var fontPickerDelegate: FontPickerDelegate?
     @State private var exportFormat: SupportedExtensions = .json
-    @State private var exportIntervalType: ExportIntervalType = .allTime
-    @State private var customFromDate: Date = Calendar.current.date(byAdding: .day, value: -7, to: Date())!
+    @State private var exportFilterType: HistoryFilterType = .allTime
+    @State private var customFromDate: Date = Calendar.current.date(byAdding: .day, value: -7, to: Date()) ?? Date()
     @State private var customToDate: Date = Date()
 
-    enum ExportIntervalType: String, CaseIterable {
-        case allTime = "All Time"
-        case last24Hours = "Last 24 Hours"
-        case yesterday = "Yesterday"
-        case last7Days = "Last 7 Days"
-    }
-
     private var exportInterval: ExportTimeInterval {
-        .custom(from: customFromDate, to: customToDate)
+        switch exportFilterType {
+        case .allTime:
+            return .allTime
+        case .last24Hours:
+            return .last24Hours
+        case .yesterday:
+            return .yesterday
+        case .last7Days:
+            return .last7Days
+        case .custom:
+            return .custom(from: customFromDate, to: customToDate)
+        }
     }
 
-    private func updateDatesForInterval(_ interval: ExportIntervalType) {
-        let now = Date()
-        let calendar = Calendar.current
-
-        switch interval {
-        case .allTime:
+    private func updateDatesForInterval(_ filterType: HistoryFilterType) {
+        guard let range = filterType.dateRange(from: customFromDate, to: customToDate) else {
             customFromDate = Date.distantPast
             customToDate = Date.distantFuture
-        case .last24Hours:
-            customFromDate = now.addingTimeInterval(-24 * 60 * 60)
-            customToDate = now
-        case .yesterday:
-            let startOfToday = calendar.startOfDay(for: now)
-            customFromDate = calendar.date(byAdding: .day, value: -1, to: startOfToday)!
-            customToDate = startOfToday
-        case .last7Days:
-            customFromDate = now.addingTimeInterval(-7 * 24 * 60 * 60)
-            customToDate = now
+            return
         }
+        customFromDate = range.from
+        customToDate = range.to
     }
 
     var body: some View {
@@ -86,13 +78,13 @@ struct SettingsView: View {
                         }
                         .fixedSize()
 
-                        Picker("Interval:", selection: $exportIntervalType) {
-                            ForEach(ExportIntervalType.allCases, id: \.self) { interval in
-                                Text(interval.rawValue).tag(interval)
+                        Picker("Interval:", selection: $exportFilterType) {
+                            ForEach(HistoryFilterType.allCases, id: \.self) { filter in
+                                Text(filter.rawValue).tag(filter)
                             }
                         }
                         .fixedSize()
-                        .onChange(of: exportIntervalType) { _, newValue in
+                        .onChange(of: exportFilterType) { _, newValue in
                             updateDatesForInterval(newValue)
                         }
                     }

@@ -7,4 +7,4 @@
 
 import Foundation
 
-let APP_NAME = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as! String
+let APP_NAME = (Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String) ?? "Jotter"

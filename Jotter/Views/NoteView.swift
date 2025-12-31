@@ -15,17 +15,14 @@ struct NoteView: View {
     // instead of doing some weird shenanigans with state somewhere else
     @StateObject var appState: AppState
 
-    let dateFormatter = {
-        var formatter = DateFormatter()
+    private static let dateFormatter: DateFormatter = {
+        let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm, yyyy-MM-dd"
         return formatter
     }()
-    
-    let username = NSUserName()
-    
-    @State private var windowOffset: CGSize = .zero
-    @State private var lastDragPosition: CGSize = .zero
-    
+
+    private let username = NSUserName()
+
     var body: some View {
         VStack {
              TextEditor(text: $appState.noteContent)
@@ -33,7 +30,7 @@ struct NoteView: View {
                      .padding(.bottom)
                      .font(.init(appState.noteFont.wrappedValue as CTFont))
 
-            Text("\(username) ~ \(dateFormatter.string(from: Date()))")
+            Text("\(username) ~ \(Self.dateFormatter.string(from: Date()))")
                 .frame(maxWidth: .infinity, alignment: .bottomTrailing)
         }
         .padding()
