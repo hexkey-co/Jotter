@@ -22,6 +22,16 @@ class AppState: ObservableObject {
     @Published var noteHistory: [Entry] = .init()
     @Published var saveError: String?
 
+    // History filtering
+    @Published var historyFilterType: HistoryFilterType = .allTime
+    @Published var historyFilterFromDate: Date = Calendar.current.date(byAdding: .day, value: -7, to: Date())!
+    @Published var historyFilterToDate: Date = Date()
+
+    // Pagination
+    @Published var currentPage: Int = 0
+    @Published var totalPages: Int = 0
+    let pageSize: Int = 1000
+
     @AppStorage("noteFontName") private var fontName: String = NSFont.systemFont(ofSize: DEFAULT_FONT_SIZE).fontName
     @AppStorage("noteFontSize") private var fontSize: Double = DEFAULT_FONT_SIZE
     @Published private(set) var _noteFont: NSFont = .systemFont(ofSize: DEFAULT_FONT_SIZE)
@@ -108,13 +118,89 @@ class AppState: ObservableObject {
         }
     }
 
+    private var currentFilterDateRange: (from: Date, to: Date)? {
+        let now = Date()
+        let calendar = Calendar.current
+
+        switch historyFilterType {
+        case .allTime:
+            return nil
+        case .last24Hours:
+            return (from: now.addingTimeInterval(-24 * 60 * 60), to: now)
+        case .yesterday:
+            let startOfToday = calendar.startOfDay(for: now)
+            let startOfYesterday = calendar.date(byAdding: .day, value: -1, to: startOfToday)!
+            return (from: startOfYesterday, to: startOfToday)
+        case .last7Days:
+            return (from: now.addingTimeInterval(-7 * 24 * 60 * 60), to: now)
+        case .custom:
+            return (from: historyFilterFromDate, to: historyFilterToDate)
+        }
+    }
+
+    func updateHistoryFilterDates(_ filterType: HistoryFilterType) {
+        let now = Date()
+        let calendar = Calendar.current
+
+        switch filterType {
+        case .allTime:
+            historyFilterFromDate = Date.distantPast
+            historyFilterToDate = Date.distantFuture
+        case .last24Hours:
+            historyFilterFromDate = now.addingTimeInterval(-24 * 60 * 60)
+            historyFilterToDate = now
+        case .yesterday:
+            let startOfToday = calendar.startOfDay(for: now)
+            historyFilterFromDate = calendar.date(byAdding: .day, value: -1, to: startOfToday)!
+            historyFilterToDate = startOfToday
+        case .last7Days:
+            historyFilterFromDate = now.addingTimeInterval(-7 * 24 * 60 * 60)
+            historyFilterToDate = now
+        case .custom:
+            // Don't auto-update for custom - user sets the dates manually
+            break
+        }
+    }
+
+    private func updateTotalPages() {
+        do {
+            let count = try dbQueue.read { db in
+                var query = Entry.all()
+                if let range = currentFilterDateRange {
+                    query = query.filter(Column("date") >= range.from && Column("date") <= range.to)
+                } else if historyFilterType != .allTime {
+                    // Use custom date range when not "All Time"
+                    query = query.filter(Column("date") >= historyFilterFromDate && Column("date") <= historyFilterToDate)
+                }
+                return try query.fetchCount(db)
+            }
+            totalPages = max(1, (count + pageSize - 1) / pageSize)
+        } catch {
+            logger.error("Failed to update total pages: \(error.localizedDescription)")
+            totalPages = 1
+        }
+    }
+
     // Super weird but works, I'm also unsure how performant this is
     func observeHistory() {
-        let observation = ValueObservation.tracking { db in
-            try Entry
-                .order(Column("date").desc)
-                .limit(1000) // TODO: figure out pagination
-                .fetchAll(db)
+        let observation = ValueObservation.tracking { [weak self] db -> [Entry] in
+            guard let self = self else { return [] }
+
+            var query = Entry.order(Column("date").desc)
+
+            // Apply date filter
+            if let range = self.currentFilterDateRange {
+                query = query.filter(Column("date") >= range.from && Column("date") <= range.to)
+            } else if self.historyFilterType != .allTime {
+                // Use custom date range when not "All Time"
+                query = query.filter(Column("date") >= self.historyFilterFromDate && Column("date") <= self.historyFilterToDate)
+            }
+
+            // Apply pagination
+            let offset = self.currentPage * self.pageSize
+            query = query.limit(self.pageSize, offset: offset)
+
+            return try query.fetchAll(db)
         }
         cancellableHistoryObservation = observation.start(
             in: dbQueue,
@@ -123,8 +209,14 @@ class AppState: ObservableObject {
             },
             onChange: { [weak self] noteHistory in
                 self?.noteHistory = noteHistory
+                self?.updateTotalPages()
             }
         )
+    }
+
+    func refreshHistory() {
+        currentPage = 0
+        observeHistory()
     }
 
     private func fetchAllEntries(dateRange: (from: Date, to: Date)? = nil) throws -> [Entry] {
@@ -220,6 +312,14 @@ enum SupportedExtensions: String {
     }
 }
 
+enum HistoryFilterType: String, CaseIterable {
+    case last24Hours = "Last 24 Hours"
+    case yesterday = "Yesterday"
+    case last7Days = "Last 7 Days"
+    case allTime = "All Time"
+    case custom = "Custom"
+}
+
 enum ExportTimeInterval {
     case allTime
     case last24Hours
@@ -263,6 +363,22 @@ extension AppState {
             try! Entry(note: "hey man", date: date.addingTimeInterval(60)).insert(db)
             try! Entry(note: "hey man", date: date.addingTimeInterval(120)).insert(db)
             try! Entry(note: "hey man", date: date.addingTimeInterval(150)).insert(db)
+        }
+        return appState
+    }
+
+    static func largeMock() -> AppState {
+        let appState = AppState()
+        try! appState.dbQueue.write { db in
+            let now = Date()
+
+            // Create 1500 entries spread across different time periods
+            for i in 0..<1500 {
+                let daysAgo = Double(i) / 100.0  // Spread across ~15 days
+                let timeOffset = -daysAgo * 24 * 60 * 60
+                let note = "Note #\(i + 1)" + (i % 10 == 0 ? "\nMultiline entry" : "")
+                try! Entry(note: note, date: now.addingTimeInterval(timeOffset)).insert(db)
+            }
         }
         return appState
     }

@@ -14,24 +14,103 @@ import KeyboardShortcuts
 struct HistoryView: View {
     @ObservedObject var appState: AppState
     
-    var body: some View {
-        VStack {
-            if appState.noteHistory.isEmpty {
-                HStack(alignment: .center) {
-                    Image(systemName: "pencil.line")
-                    VStack(alignment: .leading) {
-                        Text("Your notes will show up here.")
-                        // The shortcut has a default so something should always show up here
-                        if let shortcut = KeyboardShortcuts.Name.showNotes.shortcut {
-                            Text("Press \(shortcut.description) to open up the note window.")
-                        }
-                        Text("Go ahead and write something!")
-                    }
+    var empty: some View {
+        HStack(alignment: .center) {
+            Image(systemName: "pencil.line")
+            VStack(alignment: .leading) {
+                Text("Your notes will show up here.")
+                // The shortcut has a default so something should always show up here
+                if let shortcut = KeyboardShortcuts.Name.showNotes.shortcut {
+                    Text("Press \(shortcut.description) to open up the note window.")
                 }
-                .foregroundStyle(.gray)
+                Text("Go ahead and write something!")
+            }
+        }
+        .foregroundStyle(.gray)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    var filters: some View {
+        // Filter section
+        HStack(spacing: 8) {
+            Picker("Filter:", selection: $appState.historyFilterType) {
+                ForEach(HistoryFilterType.allCases, id: \.self) { filter in
+                    Text(filter.rawValue).tag(filter)
+                }
+            }
+            .fixedSize()
+            .onChange(of: appState.historyFilterType) { _, newValue in
+                appState.updateHistoryFilterDates(newValue)
+                appState.refreshHistory()
+            }
+
+            DatePicker("From:", selection: $appState.historyFilterFromDate, displayedComponents: [.date, .hourAndMinute])
+                .fixedSize()
+                .onChange(of: appState.historyFilterFromDate) { _, _ in
+                    if appState.historyFilterType != .custom {
+                        appState.historyFilterType = .custom
+                    }
+                    appState.refreshHistory()
+                }
+            DatePicker("To:", selection: $appState.historyFilterToDate, displayedComponents: [.date, .hourAndMinute])
+                .fixedSize()
+                .onChange(of: appState.historyFilterToDate) { _, _ in
+                    if appState.historyFilterType != .custom {
+                        appState.historyFilterType = .custom
+                    }
+                    appState.refreshHistory()
+                }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal)
+        .padding(.vertical, 8)
+        .background(Color(NSColor.controlBackgroundColor))
+    }
+    
+    var body: some View {
+        VStack(spacing: 0) {
+            self.filters
+
+            Divider()
+
+            // History list
+            if appState.noteHistory.isEmpty {
+                self.empty
             } else {
-                List(appState.noteHistory, id: \.self) { note in
-                    Entry.View(entry: note, appState: appState)
+                VStack(spacing: 0) {
+                    List(appState.noteHistory, id: \.self) { note in
+                        Entry.View(entry: note, appState: appState)
+                    }
+
+                    // Pagination controls
+                    if appState.totalPages > 1 {
+                        Divider()
+                        HStack {
+                            Button(action: {
+                                if appState.currentPage > 0 {
+                                    appState.currentPage -= 1
+                                    appState.observeHistory()
+                                }
+                            }) {
+                                Image(systemName: "chevron.left")
+                            }
+                            .disabled(appState.currentPage == 0)
+
+                            Text("Page \(appState.currentPage + 1) of \(appState.totalPages)")
+                                .font(.caption)
+
+                            Button(action: {
+                                if appState.currentPage < appState.totalPages - 1 {
+                                    appState.currentPage += 1
+                                    appState.observeHistory()
+                                }
+                            }) {
+                                Image(systemName: "chevron.right")
+                            }
+                            .disabled(appState.currentPage >= appState.totalPages - 1)
+                        }
+                        .padding(8)
+                    }
                 }
             }
         }
@@ -45,4 +124,8 @@ struct HistoryView: View {
 
 #Preview("Empty History") {
     HistoryView(appState: .emptyMock())
+}
+
+#Preview("Large History") {
+    HistoryView(appState: .largeMock())
 }
