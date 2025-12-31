@@ -73,9 +73,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     // MARK: - Other methods
-    
+
     func setupLocalEventMonitor() -> Any? {
-        // TODO: shortcuts are now broken since some of these belong with a specific window
         return NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] (event: NSEvent) -> NSEvent? in
             // Right now all the branches use `self` so this is ok,
             // but may stop being ok in the future!
@@ -106,22 +105,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             button.image = NSImage(systemSymbolName: "magazine", accessibilityDescription: "Menu Bar Icon")
         }
 
-        // Make the button pop a menu with the following entries
-        // TODO: move this into a proper class that separates the methods, for example:
-        //
-        // class TrackerStatusItemMenu: NSMenu {
-        //     func init() {
-        //         self.addItem(...)
-        //     }
-        //
-        //     @objc func quit() { ... }
-        // }
-        //
         let menu = NSMenu()
-        // TODO: fix keyEquivalents
-        menu.addItem(NSMenuItem(title: "Show", action: #selector(showNoteWindow), keyEquivalent: ""))
-        menu.addItem(NSMenuItem(title: "History", action: #selector(showHistoryWindow), keyEquivalent: ""))
-        menu.addItem(NSMenuItem(title: "Settings", action: #selector(showSettingsWindow), keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: "Show", action: #selector(showNoteWindow), keyEquivalent: "n"))
+        menu.addItem(NSMenuItem(title: "History", action: #selector(showHistoryWindow), keyEquivalent: "h"))
+        menu.addItem(NSMenuItem(title: "Settings", action: #selector(showSettingsWindow), keyEquivalent: ","))
         menu.addItem(NSMenuItem.separator())
 
         let exportSubmenu = NSMenu()
@@ -160,7 +147,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(exportMenuItem)
 
         menu.addItem(NSMenuItem.separator())
-        menu.addItem(NSMenuItem(title: "Quit", action: #selector(quit), keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: "Quit", action: #selector(quit), keyEquivalent: "q"))
         statusItem.menu = menu
 
         return statusItem
