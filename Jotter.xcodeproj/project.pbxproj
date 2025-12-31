@@ -9,15 +9,52 @@
 /* Begin PBXBuildFile section */
 		110952082D25A4F700853A51 /* GRDBQuery in Frameworks */ = {isa = PBXBuildFile; productRef = 110952072D25A4F700853A51 /* GRDBQuery */; };
 		118001972D34016B00114347 /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = 118001962D34016B00114347 /* KeyboardShortcuts */; };
+		88F9B4482F054C190017B111 /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = 88F9B4442F054C190017B111 /* KeyboardShortcuts */; };
+		88F9B4492F054C190017B111 /* GRDBQuery in Frameworks */ = {isa = PBXBuildFile; productRef = 88F9B4422F054C190017B111 /* GRDBQuery */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		11D9C3BD2D219A7A00C9A5C1 /* Jotter.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Jotter.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		11D9C3BD2D219A7A00C9A5C1 /* Jotter (Debug).app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Jotter (Debug).app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		88F9B44E2F054C190017B111 /* Jotter (Debug - reset DB).app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Jotter (Debug - reset DB).app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		88F9B44F2F054C190017B111 /* Exceptions for "Jotter" folder in "Jotter (Debug - reset DB)" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				AppDelegate.swift,
+				AppState.swift,
+				Assets.xcassets,
+				Bundle.swift,
+				"KeyboardShortcuts++.swift",
+				main.swift,
+				Models/ExportTimeInterval.swift,
+				Models/HistoryFilterType.swift,
+				Models/SupportedExtensions.swift,
+				"NSWindow++.swift",
+				Views/CustomIntervalView.swift,
+				Views/Entry.swift,
+				Views/FontSelectionView.swift,
+				Views/HistoryView.swift,
+				Views/NoteView.swift,
+				Views/SettingsView.swift,
+				Windows/CustomIntervalWindow.swift,
+				Windows/FloatingNSWindow.swift,
+				Windows/HistoryWindow.swift,
+				Windows/NoteWindow.swift,
+				Windows/SettingsWindow.swift,
+				Windows/WindowManager.swift,
+			);
+			target = 88F9B4412F054C190017B111 /* Jotter (Debug - reset DB) */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		11D9C3BF2D219A7A00C9A5C1 /* Jotter */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				88F9B44F2F054C190017B111 /* Exceptions for "Jotter" folder in "Jotter (Debug - reset DB)" target */,
+			);
 			path = Jotter;
 			sourceTree = "<group>";
 		};
@@ -30,6 +67,15 @@
 			files = (
 				118001972D34016B00114347 /* KeyboardShortcuts in Frameworks */,
 				110952082D25A4F700853A51 /* GRDBQuery in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		88F9B4472F054C190017B111 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				88F9B4482F054C190017B111 /* KeyboardShortcuts in Frameworks */,
+				88F9B4492F054C190017B111 /* GRDBQuery in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -47,7 +93,8 @@
 		11D9C3BE2D219A7A00C9A5C1 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				11D9C3BD2D219A7A00C9A5C1 /* Jotter.app */,
+				11D9C3BD2D219A7A00C9A5C1 /* Jotter (Debug).app */,
+				88F9B44E2F054C190017B111 /* Jotter (Debug - reset DB).app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -55,9 +102,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		11D9C3BC2D219A7A00C9A5C1 /* Jotter */ = {
+		11D9C3BC2D219A7A00C9A5C1 /* Jotter (Debug) */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 11D9C3CC2D219A7C00C9A5C1 /* Build configuration list for PBXNativeTarget "Jotter" */;
+			buildConfigurationList = 11D9C3CC2D219A7C00C9A5C1 /* Build configuration list for PBXNativeTarget "Jotter (Debug)" */;
 			buildPhases = (
 				11D9C3B92D219A7A00C9A5C1 /* Sources */,
 				11D9C3BA2D219A7A00C9A5C1 /* Frameworks */,
@@ -70,13 +117,37 @@
 			fileSystemSynchronizedGroups = (
 				11D9C3BF2D219A7A00C9A5C1 /* Jotter */,
 			);
-			name = Jotter;
+			name = "Jotter (Debug)";
 			packageProductDependencies = (
 				110952072D25A4F700853A51 /* GRDBQuery */,
 				118001962D34016B00114347 /* KeyboardShortcuts */,
 			);
 			productName = Test;
-			productReference = 11D9C3BD2D219A7A00C9A5C1 /* Jotter.app */;
+			productReference = 11D9C3BD2D219A7A00C9A5C1 /* Jotter (Debug).app */;
+			productType = "com.apple.product-type.application";
+		};
+		88F9B4412F054C190017B111 /* Jotter (Debug - reset DB) */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 88F9B44B2F054C190017B111 /* Build configuration list for PBXNativeTarget "Jotter (Debug - reset DB)" */;
+			buildPhases = (
+				88F9B4462F054C190017B111 /* Sources */,
+				88F9B4472F054C190017B111 /* Frameworks */,
+				88F9B44A2F054C190017B111 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				11D9C3BF2D219A7A00C9A5C1 /* Jotter */,
+			);
+			name = "Jotter (Debug - reset DB)";
+			packageProductDependencies = (
+				88F9B4422F054C190017B111 /* GRDBQuery */,
+				88F9B4442F054C190017B111 /* KeyboardShortcuts */,
+			);
+			productName = Test;
+			productReference = 88F9B44E2F054C190017B111 /* Jotter (Debug - reset DB).app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -112,7 +183,8 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				11D9C3BC2D219A7A00C9A5C1 /* Jotter */,
+				11D9C3BC2D219A7A00C9A5C1 /* Jotter (Debug) */,
+				88F9B4412F054C190017B111 /* Jotter (Debug - reset DB) */,
 			);
 		};
 /* End PBXProject section */
@@ -125,10 +197,24 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		88F9B44A2F054C190017B111 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		11D9C3B92D219A7A00C9A5C1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		88F9B4462F054C190017B111 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -320,6 +406,64 @@
 			};
 			name = Release;
 		};
+		88F9B44C2F054C190017B111 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Jotter/Jotter.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SELECTED_FILES = readwrite;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.jmg-duarte.Jotter";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		88F9B44D2F054C190017B111 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Jotter/Jotter.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SELECTED_FILES = readwrite;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.jmg-duarte.Jotter";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -332,11 +476,20 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		11D9C3CC2D219A7C00C9A5C1 /* Build configuration list for PBXNativeTarget "Jotter" */ = {
+		11D9C3CC2D219A7C00C9A5C1 /* Build configuration list for PBXNativeTarget "Jotter (Debug)" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				11D9C3CD2D219A7C00C9A5C1 /* Debug */,
 				11D9C3CE2D219A7C00C9A5C1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		88F9B44B2F054C190017B111 /* Build configuration list for PBXNativeTarget "Jotter (Debug - reset DB)" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				88F9B44C2F054C190017B111 /* Debug */,
+				88F9B44D2F054C190017B111 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -360,6 +513,22 @@
 				version = 2.2.4;
 			};
 		};
+		88F9B4432F054C190017B111 /* XCRemoteSwiftPackageReference "GRDBQuery" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/groue/GRDBQuery.git";
+			requirement = {
+				kind = exactVersion;
+				version = 0.10.1;
+			};
+		};
+		88F9B4452F054C190017B111 /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sindresorhus/KeyboardShortcuts";
+			requirement = {
+				kind = exactVersion;
+				version = 2.2.4;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -371,6 +540,16 @@
 		118001962D34016B00114347 /* KeyboardShortcuts */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 118001952D34016B00114347 /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */;
+			productName = KeyboardShortcuts;
+		};
+		88F9B4422F054C190017B111 /* GRDBQuery */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 88F9B4432F054C190017B111 /* XCRemoteSwiftPackageReference "GRDBQuery" */;
+			productName = GRDBQuery;
+		};
+		88F9B4442F054C190017B111 /* KeyboardShortcuts */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 88F9B4452F054C190017B111 /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */;
 			productName = KeyboardShortcuts;
 		};
 /* End XCSwiftPackageProductDependency section */

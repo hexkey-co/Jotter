@@ -15,9 +15,25 @@ import GRDB
 
 private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.jotter", category: "AppState")
 
-private let NOTES_DB_NAME = "notes.sqlite"
+private let NOTES_DB_NAME: String = {
+    #if DEBUG
+    return "notes_debug.sqlite"
+    #else
+    return "notes.sqlite"
+    #endif
+}()
 
 class AppState: ObservableObject {
+    // Reads from environment variable RESET_DEBUG_DB
+    // Set this in Xcode scheme: Edit Scheme → Run → Arguments → Environment Variables
+    // Only active in DEBUG builds to prevent accidental production data loss
+    #if DEBUG
+    private var shouldResetDebugDB: Bool {
+        ProcessInfo.processInfo.environment["RESET_DEBUG_DB"] == "1" ||
+        ProcessInfo.processInfo.environment["RESET_DEBUG_DB"]?.lowercased() == "true"
+    }
+    #endif
+
     @Published var noteContent: String = .init()
     @Published var noteHistory: [Entry] = .init()
     @Published var saveError: String?
@@ -74,11 +90,13 @@ class AppState: ObservableObject {
         do {
             try dbQueue.write { db in
                 #if DEBUG
-                if try db.tableExists("entry") {
-                    logger.debug("[DEBUG MODE] Dropping existing 'entry' table")
+                // Manual reset flag - only drops table when explicitly enabled via environment variable
+                if try db.tableExists("entry") && shouldResetDebugDB {
+                    logger.warning("[DEBUG MODE] Manually resetting database (RESET_DEBUG_DB environment variable set)")
                     try db.drop(table: "entry")
                 }
                 #endif
+
                 if !(try db.tableExists("entry")) {
                     logger.info("Creating 'entry' table")
                     try db.create(table: "entry") { table in
