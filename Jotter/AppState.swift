@@ -15,7 +15,7 @@ import GRDB
 
 private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.jotter", category: "AppState")
 
-private static let NOTES_DB_NAME = "notes.sqlite"
+private let NOTES_DB_NAME = "notes.sqlite"
 
 class AppState: ObservableObject {
     @Published var noteContent: String = .init()
@@ -38,17 +38,6 @@ class AppState: ObservableObject {
 
     let dbQueue: DatabaseQueue
     private var cancellableHistoryObservation: AnyDatabaseCancellable?
-
-    private func showFatalError(_ title: String, message: String) -> Never {
-        logger.error("\(title): \(message)")
-        let alert = NSAlert()
-        alert.messageText = title
-        alert.informativeText = message
-        alert.alertStyle = .critical
-        alert.addButton(withTitle: "Quit")
-        alert.runModal()
-        fatalError("\(title): \(message)")
-    }
 
     init() {
         logger.info("Initializing AppState")
@@ -195,8 +184,19 @@ class AppState: ObservableObject {
             }
         }
     }
-
 }
+
+private func showFatalError(_ title: String, message: String) -> Never {
+    logger.error("\(title): \(message)")
+    let alert = NSAlert()
+    alert.messageText = title
+    alert.informativeText = message
+    alert.alertStyle = .critical
+    alert.addButton(withTitle: "Quit")
+    alert.runModal()
+    fatalError("\(title): \(message)")
+}
+
 
 
 enum SupportedExtensions: String {

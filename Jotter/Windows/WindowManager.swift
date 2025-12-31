@@ -10,11 +10,14 @@ import Combine
 import SwiftUI
 
 class WindowManager {
-    
+
     private let noteWindow: NoteWindow
     private let historyWindow: HistoryWindow
     private let settingsWindow: SettingsWindow
-    
+
+    @AppStorage("noteWindowLocationX") private var noteWindowLocationX: Double = .nan
+    @AppStorage("noteWindowLocationY") private var noteWindowLocationY: Double = .nan
+
     init(
         noteWindow: NoteWindow,
         historyWindow: HistoryWindow,
@@ -39,9 +42,6 @@ class WindowManager {
     
     @objc func closeCurrentWindow() {
         if noteWindow.isKeyWindow {
-            @AppStorage("noteWindowLocationX") var noteWindowLocationX: Double = .nan
-            @AppStorage("noteWindowLocationY") var noteWindowLocationY: Double = .nan
-            
             let origin = noteWindow.frame.origin
             noteWindowLocationX = origin.x
             noteWindowLocationY = origin.y
