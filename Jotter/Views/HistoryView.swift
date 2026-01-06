@@ -31,35 +31,59 @@ struct HistoryView: View {
     }
 
     var filters: some View {
-        // Filter section
-        HStack(spacing: 8) {
-            Picker("Filter:", selection: $appState.historyFilterType) {
-                ForEach(HistoryFilterType.allCases, id: \.self) { filter in
-                    Text(filter.rawValue).tag(filter)
+        VStack(spacing: 8) {
+            // Date filter section
+            HStack(spacing: 8) {
+                Picker("Filter:", selection: $appState.historyFilterType) {
+                    ForEach(HistoryFilterType.allCases, id: \.self) { filter in
+                        Text(filter.rawValue).tag(filter)
+                    }
                 }
-            }
-            .fixedSize()
-            .onChange(of: appState.historyFilterType) { _, newValue in
-                appState.updateHistoryFilterDates(newValue)
-                appState.refreshHistory()
-            }
+                .fixedSize()
+                .onChange(of: appState.historyFilterType) { _, newValue in
+                    appState.updateHistoryFilterDates(newValue)
+                    appState.refreshHistory()
+                }
 
-            DatePicker("From:", selection: $appState.historyFilterFromDate, displayedComponents: [.date, .hourAndMinute])
-                .fixedSize()
-                .onChange(of: appState.historyFilterFromDate) { _, _ in
-                    if appState.historyFilterType != .custom {
-                        appState.historyFilterType = .custom
+                DatePicker("From:", selection: $appState.historyFilterFromDate, displayedComponents: [.date, .hourAndMinute])
+                    .fixedSize()
+                    .onChange(of: appState.historyFilterFromDate) { _, _ in
+                        if appState.historyFilterType != .custom {
+                            appState.historyFilterType = .custom
+                        }
+                        appState.refreshHistory()
                     }
-                    appState.refreshHistory()
-                }
-            DatePicker("To:", selection: $appState.historyFilterToDate, displayedComponents: [.date, .hourAndMinute])
-                .fixedSize()
-                .onChange(of: appState.historyFilterToDate) { _, _ in
-                    if appState.historyFilterType != .custom {
-                        appState.historyFilterType = .custom
+                
+                DatePicker("To:", selection: $appState.historyFilterToDate, displayedComponents: [.date, .hourAndMinute])
+                    .fixedSize()
+                    .onChange(of: appState.historyFilterToDate) { _, _ in
+                        if appState.historyFilterType != .custom {
+                            appState.historyFilterType = .custom
+                        }
+                        appState.refreshHistory()
                     }
-                    appState.refreshHistory()
+            }
+            
+            // Tag search field
+            HStack(spacing: 8) {
+                Image(systemName: "tag")
+                    .foregroundColor(.secondary)
+                TextField("Search by tag...", text: $appState.historyTagSearch)
+                    .textFieldStyle(.roundedBorder)
+                    .onChange(of: appState.historyTagSearch) { _, _ in
+                        appState.refreshHistory()
+                    }
+                if !appState.historyTagSearch.isEmpty {
+                    Button(action: {
+                        appState.historyTagSearch = ""
+                        appState.refreshHistory()
+                    }) {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundColor(.secondary)
+                    }
+                    .buttonStyle(.plain)
                 }
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal)

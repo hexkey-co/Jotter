@@ -42,6 +42,7 @@ class AppState: ObservableObject {
     @Published var historyFilterType: HistoryFilterType = .allTime
     @Published var historyFilterFromDate: Date = Calendar.current.date(byAdding: .day, value: -7, to: Date()) ?? Date()
     @Published var historyFilterToDate: Date = Date()
+    @Published var historyTagSearch: String = ""
 
     // Pagination
     @Published var currentPage: Int = 0
@@ -258,6 +259,21 @@ class AppState: ObservableObject {
             guard let self = self else { return [] }
 
             var query = Entry.order(Column("date").desc)
+
+            // Apply tag filter if specified
+            if !self.historyTagSearch.isEmpty {
+                let searchTag = self.historyTagSearch.trimmingCharacters(in: .whitespaces)
+                    .replacingOccurrences(of: "#", with: "") // Remove # if user includes it
+
+                // Join with tag tables to filter by tag name
+                let entryTagAlias = TableAlias()
+                let tagAlias = TableAlias()
+
+                query = query
+                    .joining(required: Entry.tags
+                        .aliased(tagAlias)
+                        .filter(Column("name") == searchTag))
+            }
 
             // Apply date filter
             if let range = self.currentFilterDateRange {
