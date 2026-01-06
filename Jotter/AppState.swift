@@ -62,7 +62,7 @@ class AppState: ObservableObject {
         )
     }
 
-    let dbQueue: DatabaseQueue
+    var dbQueue: DatabaseQueue
     private var cancellableHistoryObservation: AnyDatabaseCancellable?
 
     init() {
@@ -87,27 +87,29 @@ class AppState: ObservableObject {
             Self.showFatalError("Database Initialization Failed", message: "Cannot initialize database: \(error.localizedDescription)")
         }
 
-        do {
-            try dbQueue.write { db in
-                #if DEBUG
-                // Manual reset flag - only drops table when explicitly enabled via environment variable
-                if try db.tableExists("entry") && shouldResetDebugDB {
-                    logger.warning("[DEBUG MODE] Manually resetting database (RESET_DEBUG_DB environment variable set)")
-                    try db.drop(table: "entry")
-                }
-                #endif
+        #if DEBUG
+        // Manual reset flag - deletes entire database file when explicitly enabled via environment variable
+        if shouldResetDebugDB {
+            let dbPath = dbURL.path
+            if FileManager.default.fileExists(atPath: dbPath) {
+                logger.warning("[DEBUG MODE] Deleting database file at: \(dbPath)")
+                try? FileManager.default.removeItem(at: dbURL)
+                // Also remove WAL and SHM files if they exist
+                try? FileManager.default.removeItem(atPath: dbPath + "-wal")
+                try? FileManager.default.removeItem(atPath: dbPath + "-shm")
 
-                if !(try db.tableExists("entry")) {
-                    logger.info("Creating 'entry' table")
-                    try db.create(table: "entry") { table in
-                        table.column("id", .text).primaryKey()
-                        table.column("date", .datetime).notNull()
-                        table.column("note", .text).notNull()
-                    }
-                } else {
-                    logger.debug("'entry' table already exists")
+                // Recreate the database queue with fresh file
+                do {
+                    self.dbQueue = try DatabaseQueue(path: dbURL.path)
+                } catch {
+                    Self.showFatalError("Database Initialization Failed", message: "Cannot reinitialize database after reset: \(error.localizedDescription)")
                 }
             }
+        }
+        #endif
+
+        do {
+            try migrateDatabaseIfNeeded()
         } catch {
             Self.showFatalError("Database Setup Failed", message: "Cannot setup database schema: \(error.localizedDescription)")
         }
@@ -118,17 +120,98 @@ class AppState: ObservableObject {
         logger.info("AppState initialization complete")
     }
 
+    private func migrateDatabaseIfNeeded() throws {
+        var migrator = DatabaseMigrator()
+        migrator.registerMigration("createEntryTable") { db in
+            logger.info("Creating 'entry' table")
+            try db.create(table: "entry") { table in
+                table.column("id", .text).primaryKey()
+                table.column("date", .datetime).notNull()
+                table.column("note", .text).notNull()
+            }
+        }
+        migrator.registerMigration("createTagTables") { db in
+            try self.migrateToV2(db)
+        }
+
+        do {
+            try migrator.migrate(dbQueue)
+            logger.info("Database migrations completed successfully")
+        } catch {
+            logger.error("Database migration failed: \(error.localizedDescription)")
+            throw AppError.saveFailed("Migration failed: \(error.localizedDescription)")
+        }
+    }
+
+    // Version 2: Add tag support
+    private func migrateToV2(_ db: Database) throws {
+        logger.info("Migrating to schema version 2: Adding tag tables")
+
+        logger.info("Creating 'tag' table")
+        try db.create(table: "tag") { table in
+            table.autoIncrementedPrimaryKey("id")
+            table.column("name", .text).notNull().unique()
+        }
+
+        logger.info("Creating 'entryTag' junction table")
+        try db.create(table: "entryTag") { table in
+            table.column("entryId", .text)
+                .notNull()
+                .references("entry", column: "id", onDelete: .cascade)
+            table.column("tagId", .integer)
+                .notNull()
+                .references("tag", column: "id", onDelete: .cascade)
+            table.primaryKey(["entryId", "tagId"])
+        }
+
+        logger.info("Creating indexes for entryTag table")
+        try db.create(index: "idx_entryTag_entryId", on: "entryTag", columns: ["entryId"])
+        try db.create(index: "idx_entryTag_tagId", on: "entryTag", columns: ["tagId"])
+
+        logger.info("Migration to schema version 2 complete")
+    }
 
     func saveNoteContent() {
         do {
             if !noteContent.isEmpty {
                 let entry = Entry(note: noteContent)
+                let tagNames = Tag.extractTags(from: noteContent)
+
                 try dbQueue.write { db in
                     try entry.insert(db)
+                    logger.debug("Inserted entry with ID: \(entry.id.uuidString)")
+
+                    // Verify the entry exists in the database
+                    let entryExists = try Entry.fetchOne(db, key: entry.id.uuidString) != nil
+                    logger.debug("Entry exists in database: \(entryExists)")
+
+                    // Process tags if any were found
+                    for tagName in tagNames {
+                        // Get or create tag
+                        let tag: Tag
+                        if let existingTag = try Tag.filter(Column("name") == tagName).fetchOne(db) {
+                            tag = existingTag
+                        } else {
+                            let newTag = Tag(id: nil, name: tagName)
+                            try newTag.insert(db)
+                            // Fetch the auto-generated ID
+                            tag = try Tag.filter(Column("name") == tagName).fetchOne(db)!
+                        }
+
+                        // Create entry-tag association
+                        guard let tagId = tag.id else {
+                            logger.error("Tag ID unexpectedly nil for tag: \(tagName)")
+                            continue
+                        }
+                        logger.debug("Creating entry-tag association: entryId=\(entry.id.uuidString), tagId=\(tagId)")
+                        let entryTag = EntryTag(entryId: entry.id.uuidString, tagId: tagId)
+                        try entryTag.insert(db)
+                    }
                 }
+
                 noteContent = ""
                 lastError = nil
-                logger.debug("Note saved successfully")
+                logger.debug("Note saved successfully with \(tagNames.count) tag(s)")
             }
         } catch {
             logger.error("Failed to save note: \(error.localizedDescription)")
@@ -278,7 +361,6 @@ class AppState: ObservableObject {
 }
 
 extension AppState {
-    #if DEBUG
     static func mock() -> AppState {
         let appState = AppState()
         try! appState.dbQueue.write { db in
@@ -310,5 +392,4 @@ extension AppState {
     static func emptyMock() -> AppState {
         .init()
     }
-    #endif
 }

@@ -22,18 +22,43 @@ class Entry:
         TableRecord
 {
     let id: UUID
-    
+
     let note: String
     let date: Date
-    
+
+    static let tags = hasMany(Tag.self, through: hasMany(EntryTag.self), using: EntryTag.tag)
+
     init(id: UUID = .init(), note: String, date: Date) {
         self.id = id
         self.note = note
         self.date = date
     }
-    
+
     convenience init(note: String) {
         self.init(note: note, date: .init())
+    }
+
+    // MARK: - Codable
+    enum CodingKeys: String, CodingKey {
+        case id, note, date
+    }
+
+    required init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        if let uuidString = try? container.decode(String.self, forKey: .id) {
+            self.id = UUID(uuidString: uuidString) ?? UUID()
+        } else {
+            self.id = try container.decode(UUID.self, forKey: .id)
+        }
+        self.note = try container.decode(String.self, forKey: .note)
+        self.date = try container.decode(Date.self, forKey: .date)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id.uuidString, forKey: .id)
+        try container.encode(note, forKey: .note)
+        try container.encode(date, forKey: .date)
     }
     
     static func == (lhs: Entry, rhs: Entry) -> Bool {

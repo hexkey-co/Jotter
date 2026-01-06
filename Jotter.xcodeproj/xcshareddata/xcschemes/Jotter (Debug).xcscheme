@@ -16,7 +16,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "11D9C3BC2D219A7A00C9A5C1"
-               BuildableName = "Jotter (Debug).app"
+               BuildableName = "Jotter.app"
                BlueprintName = "Jotter (Debug)"
                ReferencedContainer = "container:Jotter.xcodeproj">
             </BuildableReference>
@@ -29,6 +29,19 @@
       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
       shouldUseLaunchSchemeArgsEnv = "YES"
       shouldAutocreateTestPlan = "YES">
+      <Testables>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "88F9B5432F0DA8E40017B111"
+               BuildableName = "JotterTests.xctest"
+               BlueprintName = "JotterTests"
+               ReferencedContainer = "container:Jotter.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+      </Testables>
    </TestAction>
    <LaunchAction
       buildConfiguration = "Debug"
@@ -45,7 +58,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "11D9C3BC2D219A7A00C9A5C1"
-            BuildableName = "Jotter (Debug).app"
+            BuildableName = "Jotter.app"
             BlueprintName = "Jotter (Debug)"
             ReferencedContainer = "container:Jotter.xcodeproj">
          </BuildableReference>
@@ -62,7 +75,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "11D9C3BC2D219A7A00C9A5C1"
-            BuildableName = "Jotter (Debug).app"
+            BuildableName = "Jotter.app"
             BlueprintName = "Jotter (Debug)"
             ReferencedContainer = "container:Jotter.xcodeproj">
          </BuildableReference>
