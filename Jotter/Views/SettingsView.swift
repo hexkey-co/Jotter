@@ -8,11 +8,13 @@
 import SwiftUI
 import KeyboardShortcuts
 import UniformTypeIdentifiers
+import ServiceManagement
 
 struct SettingsView: View {
 
     @StateObject var appState: AppState
 
+    @AppStorage("openAtLogin") private var openAtLogin = false
     @State private var exportFormat: SupportedExtensions = .json
     @State private var exportFilterType: HistoryFilterType = .allTime
     @State private var customFromDate: Date = Calendar.current.date(byAdding: .day, value: -7, to: Date()) ?? Date()
@@ -43,10 +45,34 @@ struct SettingsView: View {
         customToDate = range.to
     }
 
+    private func setOpenAtLogin(_ enabled: Bool) {
+        do {
+            if enabled {
+                try SMAppService.mainApp.register()
+            } else {
+                try SMAppService.mainApp.unregister()
+            }
+        } catch {
+            // Revert the toggle if registration fails
+            openAtLogin = !enabled
+        }
+    }
+
     var body: some View {
             VStack(alignment: .leading) {
                 VStack(alignment: .leading) {
-                    Text("Settings").font(.headline)
+                    Text("General").font(.headline)
+                    Toggle("Open at Login", isOn: $openAtLogin)
+                        .onChange(of: openAtLogin) { _, newValue in
+                            setOpenAtLogin(newValue)
+                        }
+                }
+
+                Divider()
+                    .padding(.bottom)
+
+                VStack(alignment: .leading) {
+                    Text("Appearance").font(.headline)
                     FontSelectionView(
                         selectedFont: appState.noteFont,
                         prefixText: "Note Font —"
