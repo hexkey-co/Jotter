@@ -61,7 +61,16 @@ struct SettingsView: View {
     var body: some View {
             VStack(alignment: .leading) {
                 VStack(alignment: .leading) {
-                    Text("General").font(.headline)
+                    HStack {
+                        Text("General").font(.headline).frame(maxWidth: .infinity, alignment: .leading)
+                        if let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String,
+                           let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String {
+                            Text("Version \(version) (Build \(build))")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                    
                     Toggle("Open at Login", isOn: $openAtLogin)
                         .onChange(of: openAtLogin) { _, newValue in
                             setOpenAtLogin(newValue)
@@ -69,7 +78,6 @@ struct SettingsView: View {
                 }
 
                 Divider()
-                    .padding(.bottom)
 
                 VStack(alignment: .leading) {
                     Text("Appearance").font(.headline)
@@ -80,7 +88,6 @@ struct SettingsView: View {
                 }
 
                 Divider()
-                    .padding(.bottom)
 
                 VStack(alignment: .leading) {
                     Text("Shortcuts").font(.headline)
@@ -92,7 +99,6 @@ struct SettingsView: View {
                 }
 
                 Divider()
-                    .padding(.bottom)
 
                 VStack(alignment: .leading) {
                     Text("Export").font(.headline)
@@ -123,9 +129,10 @@ struct SettingsView: View {
                     Button("Export History") {
                         appState.exportData(format: exportFormat, interval: exportInterval)
                     }
-                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-        }.padding()
+        }
+            .padding(EdgeInsets.init(top: 12.0, leading: 16.0, bottom: 16.0, trailing: 16.0))
     }
 }
 

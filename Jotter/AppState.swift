@@ -318,7 +318,6 @@ class AppState: ObservableObject {
                     .replacingOccurrences(of: "#", with: "") // Remove # if user includes it
 
                 // Join with tag tables to filter by tag name
-                let entryTagAlias = TableAlias()
                 let tagAlias = TableAlias()
 
                 query = query
