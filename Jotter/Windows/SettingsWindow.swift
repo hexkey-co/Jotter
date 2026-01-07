@@ -19,7 +19,7 @@ class SettingsWindow: NSWindow {
         self.appState = appState
         self.settingsView = SettingsView(appState: appState)
         
-        super.init(contentRect: NSRect(x: 0, y: 0, width: 400, height: 400),
+        super.init(contentRect: NSRect(x: 0, y: 0, width: 500, height: 100),
                    styleMask: [
                        .titled,
                        .closable,
@@ -27,9 +27,9 @@ class SettingsWindow: NSWindow {
                    ],
                    backing: .buffered,
                    defer: false)
-        
+
         self.title = "\(APP_NAME) — Settings"
-        
+
         self.isOpaque = false
         self.backgroundColor = NSColor.windowBackgroundColor
         // Show up on top of other apps
@@ -40,9 +40,15 @@ class SettingsWindow: NSWindow {
         // Closing the window does not close the app
         self.isReleasedWhenClosed = false
         self.setFrameAutosaveName(self.FRAME_AUTOSAVE_NAME)
-        self.contentView = NSHostingView(rootView: self.settingsView)
-        
-        self.minSize = NSSize(width: 400, height: 400)
-        self.maxSize = NSSize(width: 1200, height: 1200)
+
+        let hostingView = NSHostingView(rootView: self.settingsView)
+        hostingView.translatesAutoresizingMaskIntoConstraints = false
+        self.contentView = hostingView
+
+        // Let the window size itself to fit the content
+        self.setContentSize(hostingView.fittingSize)
+
+        self.minSize = NSSize(width: 500, height: 100)
+        self.maxSize = NSSize(width: 800, height: 1200)
     }
 }
