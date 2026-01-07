@@ -125,7 +125,7 @@ class AppState: ObservableObject {
         var migrator = DatabaseMigrator()
         migrator.registerMigration("createEntryTable") { db in
             logger.info("Creating 'entry' table")
-            try db.create(table: "entry") { table in
+            try db.create(table: "entry", ifNotExists: true) { table in
                 table.column("id", .text).primaryKey()
                 table.column("date", .datetime).notNull()
                 table.column("note", .text).notNull()
@@ -149,13 +149,13 @@ class AppState: ObservableObject {
         logger.info("Migrating to schema version 2: Adding tag tables")
 
         logger.info("Creating 'tag' table")
-        try db.create(table: "tag") { table in
+        try db.create(table: "tag", ifNotExists: true) { table in
             table.autoIncrementedPrimaryKey("id")
             table.column("name", .text).notNull().unique()
         }
 
         logger.info("Creating 'entryTag' junction table")
-        try db.create(table: "entryTag") { table in
+        try db.create(table: "entryTag", ifNotExists: true) { table in
             table.column("entryId", .text)
                 .notNull()
                 .references("entry", column: "id", onDelete: .cascade)
@@ -166,8 +166,8 @@ class AppState: ObservableObject {
         }
 
         logger.info("Creating indexes for entryTag table")
-        try db.create(index: "idx_entryTag_entryId", on: "entryTag", columns: ["entryId"])
-        try db.create(index: "idx_entryTag_tagId", on: "entryTag", columns: ["tagId"])
+        try db.create(index: "idx_entryTag_entryId", on: "entryTag", columns: ["entryId"], ifNotExists: true)
+        try db.create(index: "idx_entryTag_tagId", on: "entryTag", columns: ["tagId"], ifNotExists: true)
 
         logger.info("Migration to schema version 2 complete")
     }
