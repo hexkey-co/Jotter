@@ -26,7 +26,8 @@ struct EntryTag: Codable, FetchableRecord, PersistableRecord {
 extension Tag {
     /// Extracts tags from note content.
     /// A tag is defined as: # followed by non-whitespace characters (letters, numbers, hyphens, underscores, etc.)
-    /// Examples: #hello #hello-world #123 #test_tag
+    /// Trailing punctuation (:,.;-_) is stripped from the tag name.
+    /// Examples: #hello #hello-world #123 #test_tag #idea: -> "idea"
     static func extractTags(from text: String) -> [String] {
         let pattern = #"#([^\s#]+)"#
         guard let regex = try? NSRegularExpression(pattern: pattern) else {
@@ -39,7 +40,9 @@ extension Tag {
         return matches.compactMap { match in
             guard match.numberOfRanges > 1 else { return nil }
             let tagRange = match.range(at: 1)
-            return nsString.substring(with: tagRange)
+            let rawTag = nsString.substring(with: tagRange)
+            // Strip trailing punctuation
+            return rawTag.trimmingCharacters(in: CharacterSet(charactersIn: ":,.;-_"))
         }
     }
 }

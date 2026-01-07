@@ -134,6 +134,9 @@ class AppState: ObservableObject {
         migrator.registerMigration("createTagTables") { db in
             try self.migrateToV2(db)
         }
+        migrator.registerMigration("cleanupTagPunctuation") { db in
+            try self.cleanupTagPunctuation(db)
+        }
 
         do {
             try migrator.migrate(dbQueue)
@@ -170,6 +173,47 @@ class AppState: ObservableObject {
         try db.create(index: "idx_entryTag_tagId", on: "entryTag", columns: ["tagId"], ifNotExists: true)
 
         logger.info("Migration to schema version 2 complete")
+    }
+
+    // Version 3: Clean up trailing punctuation from existing tags
+    private func cleanupTagPunctuation(_ db: Database) throws {
+        logger.info("Cleaning up trailing punctuation from existing tags")
+
+        let tags = try Tag.fetchAll(db)
+        let punctuation = CharacterSet(charactersIn: ":,.;-_")
+
+        for tag in tags {
+            let cleanedName = tag.name.trimmingCharacters(in: punctuation)
+
+            // Skip if name is unchanged
+            guard cleanedName != tag.name else { continue }
+
+            // Check if a tag with the cleaned name already exists
+            if let existingTag = try Tag.filter(Column("name") == cleanedName).fetchOne(db) {
+                // Merge: reassign all entry associations to the existing cleaned tag
+                logger.info("Merging tag '\(tag.name)' into existing '\(cleanedName)'")
+
+                guard let oldTagId = tag.id, let newTagId = existingTag.id else { continue }
+
+                // Get all entries associated with the old tag
+                let entryTags = try EntryTag.filter(Column("tagId") == oldTagId).fetchAll(db)
+
+                for entryTag in entryTags {
+                    // Try to create association with new tag, ignore if it already exists
+                    let newEntryTag = EntryTag(entryId: entryTag.entryId, tagId: newTagId)
+                    try? newEntryTag.insert(db)
+                }
+
+                // Delete the old tag (cascade will delete old entryTag associations)
+                try tag.delete(db)
+            } else {
+                // Simply rename the tag
+                logger.info("Renaming tag '\(tag.name)' to '\(cleanedName)'")
+                try db.execute(sql: "UPDATE tag SET name = ? WHERE id = ?", arguments: [cleanedName, tag.id])
+            }
+        }
+
+        logger.info("Tag punctuation cleanup complete")
     }
 
     func saveNoteContent() {
