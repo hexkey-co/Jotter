@@ -10,6 +10,8 @@ import Foundation
 import SwiftUI
 
 class QuickRecallWindow: FloatingNSWindow, NSWindowDelegate {
+    private let FRAME_AUTOSAVE_NAME = "QuickRecallWindow"
+
     @Published private var appState: AppState
     private var quickRecallView: QuickRecallView
 
@@ -37,10 +39,17 @@ class QuickRecallWindow: FloatingNSWindow, NSWindowDelegate {
         // Closing the window does not close the app
         self.isReleasedWhenClosed = false
 
-        // Don't save frame - always center
+        // Persist window position between app restarts
+        self.setFrameAutosaveName(self.FRAME_AUTOSAVE_NAME)
+
         self.contentView = NSHostingView(rootView: self.quickRecallView)
 
         self.delegate = self
+
+        // Center window on first launch (when no saved frame exists)
+        if !self.setFrameUsingName(self.FRAME_AUTOSAVE_NAME) {
+            self.center()
+        }
     }
 
     // Delegate method to constrain the window size
