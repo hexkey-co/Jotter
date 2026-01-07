@@ -321,13 +321,13 @@ class AppState: ObservableObject {
                 let searchTag = self.historyTagSearch.trimmingCharacters(in: .whitespaces)
                     .replacingOccurrences(of: "#", with: "") // Remove # if user includes it
 
-                // Join with tag tables to filter by tag name
+                // Join with tag tables to filter by tag name (case-insensitive prefix match)
                 let tagAlias = TableAlias()
 
                 query = query
                     .joining(required: Entry.tags
                         .aliased(tagAlias)
-                        .filter(Column("name") == searchTag))
+                        .filter(sql: "LOWER(name) LIKE LOWER(?) || '%'", arguments: [searchTag]))
             }
 
             // Apply date filter

@@ -68,7 +68,7 @@ struct HistoryView: View {
             HStack(spacing: 8) {
                 Image(systemName: "tag")
                     .foregroundColor(.secondary)
-                TextField("Search by tag...", text: $appState.historyTagSearch)
+                TextField("Search by tag prefix...", text: $appState.historyTagSearch)
                     .textFieldStyle(.roundedBorder)
                     .onChange(of: appState.historyTagSearch) { _, _ in
                         appState.refreshHistory()
