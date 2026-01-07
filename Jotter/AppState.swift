@@ -175,18 +175,26 @@ class AppState: ObservableObject {
         logger.info("Migration to schema version 2 complete")
     }
 
-    // Version 3: Clean up trailing punctuation from existing tags
+    // Version 3: Clean up trailing non-alphanumeric characters from existing tags
     private func cleanupTagPunctuation(_ db: Database) throws {
-        logger.info("Cleaning up trailing punctuation from existing tags")
+        logger.info("Cleaning up trailing non-alphanumeric characters from existing tags")
 
         let tags = try Tag.fetchAll(db)
-        let punctuation = CharacterSet(charactersIn: ":,.;-_")
 
         for tag in tags {
-            let cleanedName = tag.name.trimmingCharacters(in: punctuation)
+            var cleanedName = tag.name
 
-            // Skip if name is unchanged
-            guard cleanedName != tag.name else { continue }
+            // Trim trailing characters until we end with alphanumeric or emoji
+            while !cleanedName.isEmpty {
+                let lastChar = cleanedName.last!
+                if lastChar.isLetter || lastChar.isNumber || lastChar.unicodeScalars.contains(where: { $0.properties.isEmoji }) {
+                    break
+                }
+                cleanedName.removeLast()
+            }
+
+            // Skip if name is unchanged or became empty
+            guard !cleanedName.isEmpty && cleanedName != tag.name else { continue }
 
             // Check if a tag with the cleaned name already exists
             if let existingTag = try Tag.filter(Column("name") == cleanedName).fetchOne(db) {

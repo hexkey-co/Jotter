@@ -25,9 +25,9 @@ struct EntryTag: Codable, FetchableRecord, PersistableRecord {
 
 extension Tag {
     /// Extracts tags from note content.
-    /// A tag is defined as: # followed by non-whitespace characters (letters, numbers, hyphens, underscores, etc.)
-    /// Trailing punctuation (:,.;-_) is stripped from the tag name.
-    /// Examples: #hello #hello-world #123 #test_tag #idea: -> "idea"
+    /// A tag is defined as: # followed by non-whitespace characters
+    /// Tags are trimmed to end with alphanumeric characters or emojis only.
+    /// Examples: #hello #hello-world #123 #test_tag #idea: -> "idea" #bug! -> "bug" #what? -> "what"
     static func extractTags(from text: String) -> [String] {
         let pattern = #"#([^\s#]+)"#
         guard let regex = try? NSRegularExpression(pattern: pattern) else {
@@ -40,9 +40,19 @@ extension Tag {
         return matches.compactMap { match in
             guard match.numberOfRanges > 1 else { return nil }
             let tagRange = match.range(at: 1)
-            let rawTag = nsString.substring(with: tagRange)
-            // Strip trailing punctuation
-            return rawTag.trimmingCharacters(in: CharacterSet(charactersIn: ":,.;-_"))
+            var rawTag = nsString.substring(with: tagRange)
+
+            // Trim trailing characters until we end with alphanumeric or emoji
+            while !rawTag.isEmpty {
+                let lastChar = rawTag.last!
+                // Check if last character is alphanumeric or emoji
+                if lastChar.isLetter || lastChar.isNumber || lastChar.unicodeScalars.contains(where: { $0.properties.isEmoji }) {
+                    break
+                }
+                rawTag.removeLast()
+            }
+
+            return rawTag.isEmpty ? nil : rawTag
         }
     }
 }

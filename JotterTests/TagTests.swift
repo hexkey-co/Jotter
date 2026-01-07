@@ -42,6 +42,36 @@ final class TagTests: XCTestCase {
 
     func testTagsWithSpecialCharacters() {
         let result = Tag.extractTags(from: "Special chars #test! #another@")
-        XCTAssertEqual(result, ["test!", "another@"])
+        XCTAssertEqual(result, ["test", "another"])
+    }
+
+    func testTrailingPunctuation() {
+        let result = Tag.extractTags(from: "#idea: #bug! #what? #done=")
+        XCTAssertEqual(result, ["idea", "bug", "what", "done"])
+    }
+
+    func testTrailingMultiplePunctuation() {
+        let result = Tag.extractTags(from: "#tag:,; #another!?= #test---")
+        XCTAssertEqual(result, ["tag", "another", "test"])
+    }
+
+    func testTrailingPunctuationWithDashes() {
+        let result = Tag.extractTags(from: "#my-tag: #another-one! #test_case?")
+        XCTAssertEqual(result, ["my-tag", "another-one", "test_case"])
+    }
+
+    func testEmoji() {
+        let result = Tag.extractTags(from: "#happy😊 #fire🔥!")
+        XCTAssertEqual(result, ["happy😊", "fire🔥"])
+    }
+
+    func testOnlyPunctuation() {
+        let result = Tag.extractTags(from: "#!!! #???")
+        XCTAssertEqual(result, [])
+    }
+
+    func testMixedContent() {
+        let result = Tag.extractTags(from: "Working on #bug-123: fixed the issue! #done.")
+        XCTAssertEqual(result, ["bug-123", "done"])
     }
 }
