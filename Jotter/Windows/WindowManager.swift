@@ -14,6 +14,8 @@ class WindowManager {
     private let noteWindow: NoteWindow
     private let historyWindow: HistoryWindow
     private let settingsWindow: SettingsWindow
+    private let quickRecallWindow: QuickRecallWindow
+    private let appState: AppState
 
     @AppStorage("noteWindowLocationX") private var noteWindowLocationX: Double = .nan
     @AppStorage("noteWindowLocationY") private var noteWindowLocationY: Double = .nan
@@ -21,23 +23,32 @@ class WindowManager {
     init(
         noteWindow: NoteWindow,
         historyWindow: HistoryWindow,
-        settingsWindow: SettingsWindow
+        settingsWindow: SettingsWindow,
+        quickRecallWindow: QuickRecallWindow,
+        appState: AppState
     ) {
         self.noteWindow = noteWindow
         self.historyWindow = historyWindow
         self.settingsWindow = settingsWindow
+        self.quickRecallWindow = quickRecallWindow
+        self.appState = appState
     }
-    
+
     @objc func showNoteWindow() {
         noteWindow.safeShowWindow()
     }
-    
+
     @objc func showHistoryWindow() {
         historyWindow.safeShowWindow()
     }
-    
+
     @objc func showSettingsWindow() {
         settingsWindow.safeShowWindow()
+    }
+
+    @objc func showQuickRecallWindow() {
+        appState.fetchQuickRecallNotes()
+        quickRecallWindow.safeShowWindow()
     }
     
     @objc func closeCurrentWindow() {
@@ -57,6 +68,9 @@ class WindowManager {
             settingsWindow.orderOut(nil)
             return
         }
-        
+        if quickRecallWindow.isKeyWindow {
+            quickRecallWindow.orderOut(nil)
+            return
+        }
     }
 }

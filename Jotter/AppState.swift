@@ -49,6 +49,10 @@ class AppState: ObservableObject {
     @Published var totalPages: Int = 0
     let pageSize: Int = 1000
 
+    // Quick Recall
+    @Published var quickRecallNotes: [Entry] = []
+    @AppStorage("quickRecallLimit") var quickRecallLimit: Int = 5
+
     @AppStorage("noteFontName") private var fontName: String = NSFont.systemFont(ofSize: DEFAULT_FONT_SIZE).fontName
     @AppStorage("noteFontSize") private var fontSize: Double = DEFAULT_FONT_SIZE
     @Published private(set) var _noteFont: NSFont = .systemFont(ofSize: DEFAULT_FONT_SIZE)
@@ -389,6 +393,24 @@ class AppState: ObservableObject {
                 .map { "\(dateFormatter.string(from: $0.date)) — \($0.note)" }
                 .joined(separator: "\n\n---\n\n")
             return text.data(using: .utf8) ?? Data()
+        }
+    }
+
+    func fetchQuickRecallNotes() {
+        do {
+            let entries = try dbQueue.read { db -> [Entry] in
+                try Entry.order(Column("date").desc)
+                    .limit(quickRecallLimit)
+                    .fetchAll(db)
+            }
+            DispatchQueue.main.async {
+                self.quickRecallNotes = entries
+            }
+        } catch {
+            logger.error("Failed to fetch quick recall notes: \(error.localizedDescription)")
+            DispatchQueue.main.async {
+                self.quickRecallNotes = []
+            }
         }
     }
 

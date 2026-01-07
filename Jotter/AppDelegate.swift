@@ -42,18 +42,24 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ aNotification: Notification) {
         statusItem = setupStatusItem()
-        
+
         windowManager = WindowManager(
             noteWindow: NoteWindow(self.appState),
             historyWindow: HistoryWindow(self.appState),
-            settingsWindow: SettingsWindow(self.appState)
+            settingsWindow: SettingsWindow(self.appState),
+            quickRecallWindow: QuickRecallWindow(self.appState),
+            appState: self.appState
         )
-        
+
         localEventMonitor = setupLocalEventMonitor()
-        
+
         // Strong bound on self is ok since the AppDelegate has the lifetime of the app
         KeyboardShortcuts.onKeyDown(for: .showNotes) { [self] in
             self.windowManager.showNoteWindow()
+        }
+
+        KeyboardShortcuts.onKeyDown(for: .quickRecall) { [self] in
+            self.windowManager.showQuickRecallWindow()
         }
     }
 

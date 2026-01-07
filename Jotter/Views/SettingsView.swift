@@ -101,6 +101,26 @@ struct SettingsView: View {
                 Divider()
 
                 VStack(alignment: .leading) {
+                    Text("Quick Recall").font(.headline)
+                    HStack {
+                        Text("Shortcut")
+                        Spacer()
+                        KeyboardShortcuts.Recorder(for: .quickRecall)
+                    }
+                    HStack {
+                        Text("Number of notes")
+                        Spacer()
+                        Stepper("\(appState.quickRecallLimit)", value: $appState.quickRecallLimit, in: 3...50)
+                            .fixedSize()
+                    }
+                    Text("Shows the last few notes in a quick popup window")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
+                Divider()
+
+                VStack(alignment: .leading) {
                     Text("Export").font(.headline)
 
                     HStack {
@@ -132,7 +152,7 @@ struct SettingsView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
         }
-            .padding(EdgeInsets.init(top: 12.0, leading: 16.0, bottom: 16.0, trailing: 16.0))
+        .padding(EdgeInsets.init(top: 12.0, leading: 16.0, bottom: 16.0, trailing: 16.0))
     }
 }
 
