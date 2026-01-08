@@ -41,6 +41,12 @@ struct FontSelectionView: View {
         // Ensures the Spacer works when FontSelectionView
         // is embedded in other views
         .frame(maxWidth: .infinity)
+        .onDisappear {
+            // Clean up font panel state when view disappears
+            if NSFontManager.shared.target === fontPickerDelegate as AnyObject {
+                NSFontManager.shared.target = nil
+            }
+        }
     }
 }
 
