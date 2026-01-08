@@ -56,13 +56,7 @@ class NoteWindow: FloatingNSWindow, NSWindowDelegate {
     
     // Delegate method to constrain the window size
     func windowWillResize(_ sender: NSWindow, to frameSize: NSSize) -> NSSize {
-        let minSize = NSSize(width: 400, height: 200)
-        let maxSize = NSSize(width: 600, height: 800)
-
-        let constrainedWidth = max(min(frameSize.width, maxSize.width), minSize.width)
-        let constrainedHeight = max(min(frameSize.height, maxSize.height), minSize.height)
-
-        return NSSize(width: constrainedWidth, height: constrainedHeight)
+        return WindowSizeConstraints.note.constrain(frameSize)
     }
 }
 
