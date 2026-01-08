@@ -25,15 +25,16 @@ struct FontSelectionView: View {
             Spacer()
             
             Button(buttonText) {
-                if !NSFontPanel.shared.isVisible {
-                    NSFontPanel.shared.orderOut(nil)
-                }
-                
+                // Create delegate if needed
                 if self.fontPickerDelegate == nil {
                     self.fontPickerDelegate = FontPickerDelegate(parent: self)
                 }
+
+                // Configure font panel
                 NSFontManager.shared.target = self.fontPickerDelegate as AnyObject
                 NSFontPanel.shared.setPanelFont(selectedFont, isMultiple: false)
+
+                // Show font panel
                 NSFontPanel.shared.orderBack(nil)
             }
         }
