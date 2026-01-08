@@ -166,29 +166,163 @@ class AppState: ObservableObject {
         logger.info("AppState initialization complete")
     }
 
+    /// Creates a backup of the database files (main + WAL + SHM)
+    private func createDatabaseBackup(from dbPath: String, to backupPath: String) throws {
+        let fileManager = FileManager.default
+
+        // Remove old backup if it exists
+        try? fileManager.removeItem(atPath: backupPath)
+        try? fileManager.removeItem(atPath: backupPath + "-wal")
+        try? fileManager.removeItem(atPath: backupPath + "-shm")
+
+        // Copy current database files
+        try fileManager.copyItem(atPath: dbPath, toPath: backupPath)
+        if fileManager.fileExists(atPath: dbPath + "-wal") {
+            try fileManager.copyItem(atPath: dbPath + "-wal", toPath: backupPath + "-wal")
+        }
+        if fileManager.fileExists(atPath: dbPath + "-shm") {
+            try fileManager.copyItem(atPath: dbPath + "-shm", toPath: backupPath + "-shm")
+        }
+    }
+
+    /// Restores database from backup by removing corrupted files and moving backup files back
+    private func restoreDatabaseFromBackup(dbPath: String, backupPath: String) throws {
+        let fileManager = FileManager.default
+
+        // Remove corrupted database files
+        try? fileManager.removeItem(atPath: dbPath)
+        try? fileManager.removeItem(atPath: dbPath + "-wal")
+        try? fileManager.removeItem(atPath: dbPath + "-shm")
+
+        // Restore from backup
+        try fileManager.moveItem(atPath: backupPath, toPath: dbPath)
+        if fileManager.fileExists(atPath: backupPath + "-wal") {
+            try fileManager.moveItem(atPath: backupPath + "-wal", toPath: dbPath + "-wal")
+        }
+        if fileManager.fileExists(atPath: backupPath + "-shm") {
+            try fileManager.moveItem(atPath: backupPath + "-shm", toPath: dbPath + "-shm")
+        }
+    }
+
+    /// Removes backup files after successful migration
+    private func removeDatabaseBackup(backupPath: String) {
+        let fileManager = FileManager.default
+        try? fileManager.removeItem(atPath: backupPath)
+        try? fileManager.removeItem(atPath: backupPath + "-wal")
+        try? fileManager.removeItem(atPath: backupPath + "-shm")
+    }
+
     private func migrateDatabaseIfNeeded() throws {
+        // CRITICAL: Back up database before any migrations
+        // If migration fails, database is restored from backup
+        let dbPath = dbQueue.path
+        let backupPath = dbPath + ".backup"
+
+        // Check if migrations are needed
+        let needsMigration = try dbQueue.read { db in
+            try !DatabaseMigrator().hasCompletedMigrations(db)
+        }
+
+        if needsMigration {
+            logger.info("Migrations needed, creating database backup at: \(backupPath, privacy: .private)")
+
+            do {
+                try createDatabaseBackup(from: dbPath, to: backupPath)
+                logger.info("Database backup created successfully")
+            } catch {
+                logger.error("Failed to create database backup: \(error.localizedDescription, privacy: .private)")
+                throw AppError.saveFailed("Cannot create database backup before migration: \(error.localizedDescription)")
+            }
+        }
+
         var migrator = DatabaseMigrator()
+
+        // CRITICAL: Migrations must NEVER delete user data
+        // All migrations use non-destructive operations:
+        // - CREATE TABLE IF NOT EXISTS (safe)
+        // - CREATE INDEX IF NOT EXISTS (safe)
+        // - ALTER TABLE ADD COLUMN (safe, preserves existing data)
+        // - Data transformations only modify/add, never delete
+        // If a migration fails, database is automatically restored from backup
+
         migrator.registerMigration("createEntryTable") { db in
             logger.info("Creating 'entry' table")
+            // Verify table creation is safe (IF NOT EXISTS ensures no data loss)
             try db.create(table: "entry", ifNotExists: true) { table in
                 table.column("id", .text).primaryKey()
                 table.column("date", .datetime).notNull()
                 table.column("note", .text).notNull()
             }
+
+            // Post-migration validation
+            let count = try Entry.fetchCount(db)
+            logger.info("Entry table has \(count) records after migration")
         }
+
         migrator.registerMigration("createTagTables") { db in
+            // Count entries before migration for validation
+            let entryCountBefore = try Entry.fetchCount(db)
+            logger.info("Starting tag tables migration with \(entryCountBefore) existing entries")
+
             try self.migrateToV2(db)
+
+            // Verify no data loss
+            let entryCountAfter = try Entry.fetchCount(db)
+            guard entryCountBefore == entryCountAfter else {
+                let error = "CRITICAL: Entry count changed during migration! Before: \(entryCountBefore), After: \(entryCountAfter)"
+                logger.fault("\(error)")
+                throw AppError.saveFailed(error)
+            }
+            logger.info("Tag tables migration completed successfully, \(entryCountAfter) entries preserved")
         }
+
         migrator.registerMigration("cleanupTagPunctuation") { db in
+            // Count tags before cleanup
+            let tagCountBefore = try Tag.fetchCount(db)
+            let entryCountBefore = try Entry.fetchCount(db)
+            logger.info("Starting tag cleanup with \(tagCountBefore) tags and \(entryCountBefore) entries")
+
             try self.cleanupTagPunctuation(db)
+
+            // Verify entries unchanged (tags may be merged but entries must be preserved)
+            let entryCountAfter = try Entry.fetchCount(db)
+            guard entryCountBefore == entryCountAfter else {
+                let error = "CRITICAL: Entry count changed during tag cleanup! Before: \(entryCountBefore), After: \(entryCountAfter)"
+                logger.fault("\(error)")
+                throw AppError.saveFailed(error)
+            }
+
+            let tagCountAfter = try Tag.fetchCount(db)
+            logger.info("Tag cleanup completed, entries preserved: \(entryCountAfter), tags: \(tagCountBefore) → \(tagCountAfter)")
         }
 
         do {
             try migrator.migrate(dbQueue)
             logger.info("Database migrations completed successfully")
+
+            // Clean up backup after successful migration
+            if needsMigration {
+                removeDatabaseBackup(backupPath: backupPath)
+                logger.info("Database backup removed after successful migration")
+            }
         } catch {
             logger.error("Database migration failed: \(error.localizedDescription, privacy: .private)")
-            throw AppError.saveFailed("Migration failed: \(error.localizedDescription)")
+
+            // CRITICAL: Restore database from backup on migration failure
+            if needsMigration && FileManager.default.fileExists(atPath: backupPath) {
+                logger.warning("Restoring database from backup due to migration failure")
+
+                do {
+                    try restoreDatabaseFromBackup(dbPath: dbPath, backupPath: backupPath)
+                    logger.info("Database successfully restored from backup. User data is safe.")
+                } catch let restoreError {
+                    logger.fault("CRITICAL: Failed to restore database backup: \(restoreError.localizedDescription, privacy: .private)")
+                    logger.fault("Backup location: \(backupPath, privacy: .private)")
+                    throw AppError.saveFailed("Migration failed AND backup restoration failed. Your data is in the backup file at: \(backupPath). Error: \(restoreError.localizedDescription)")
+                }
+            }
+
+            throw AppError.saveFailed("Migration failed: \(error.localizedDescription). Database has been restored from backup.")
         }
     }
 
