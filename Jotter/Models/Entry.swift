@@ -11,13 +11,11 @@ import OSLog
 
 private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.jotter", category: "Entry")
 
-class Entry:
+struct Entry:
         Identifiable,
         Hashable,
-        Decodable,
-        Encodable,
+        Codable,
         FetchableRecord,
-        EncodableRecord,
         PersistableRecord,
         TableRecord
 {
@@ -28,14 +26,10 @@ class Entry:
 
     static let tags = hasMany(Tag.self, through: hasMany(EntryTag.self), using: EntryTag.tag)
 
-    init(id: UUID = .init(), note: String, date: Date) {
+    init(id: UUID = .init(), note: String, date: Date = .init()) {
         self.id = id
         self.note = note
         self.date = date
-    }
-
-    convenience init(note: String) {
-        self.init(note: note, date: .init())
     }
 
     // MARK: - Codable
@@ -43,7 +37,7 @@ class Entry:
         case id, note, date
     }
 
-    required init(from decoder: Decoder) throws {
+    init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
 
         // Try to decode UUID, with fallback and warning for corrupted data
@@ -68,20 +62,6 @@ class Entry:
         try container.encode(id.uuidString, forKey: .id)
         try container.encode(note, forKey: .note)
         try container.encode(date, forKey: .date)
-    }
-    
-    static func == (lhs: Entry, rhs: Entry) -> Bool {
-        return
-            lhs.id == rhs.id &&
-            lhs.date == rhs.date &&
-            // Leave the note to the end since it's the "slower comparison"
-            lhs.note == rhs.note
-    }
-    
-    func hash(into hasher: inout Hasher) {
-        hasher.combine(id)
-        hasher.combine(note)
-        hasher.combine(date)
     }
 }
 
