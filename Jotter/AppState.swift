@@ -456,28 +456,38 @@ class AppState: ObservableObject {
 extension AppState {
     static func mock() -> AppState {
         let appState = AppState()
-        try! appState.dbQueue.write { db in
-            let date = Date()
-            try! Entry(note: "hey man\nmultiline", date: date.addingTimeInterval(30)).insert(db)
-            try! Entry(note: "hey man", date: date.addingTimeInterval(60)).insert(db)
-            try! Entry(note: "hey man", date: date.addingTimeInterval(120)).insert(db)
-            try! Entry(note: "hey man", date: date.addingTimeInterval(150)).insert(db)
+        do {
+            try appState.dbQueue.write { db in
+                let date = Date()
+                try Entry(note: "hey man\nmultiline", date: date.addingTimeInterval(30)).insert(db)
+                try Entry(note: "hey man", date: date.addingTimeInterval(60)).insert(db)
+                try Entry(note: "hey man", date: date.addingTimeInterval(120)).insert(db)
+                try Entry(note: "hey man", date: date.addingTimeInterval(150)).insert(db)
+            }
+        } catch {
+            logger.error("Failed to create mock data: \(error.localizedDescription, privacy: .private)")
+            // Return appState with empty database rather than crashing
         }
         return appState
     }
 
     static func largeMock() -> AppState {
         let appState = AppState()
-        try! appState.dbQueue.write { db in
-            let now = Date()
+        do {
+            try appState.dbQueue.write { db in
+                let now = Date()
 
-            // Create 1500 entries spread across different time periods
-            for i in 0..<1500 {
-                let daysAgo = Double(i) / 100.0  // Spread across ~15 days
-                let timeOffset = -daysAgo * 24 * 60 * 60
-                let note = "Note #\(i + 1)" + (i % 10 == 0 ? "\nMultiline entry" : "")
-                try! Entry(note: note, date: now.addingTimeInterval(timeOffset)).insert(db)
+                // Create 1500 entries spread across different time periods
+                for i in 0..<1500 {
+                    let daysAgo = Double(i) / 100.0  // Spread across ~15 days
+                    let timeOffset = -daysAgo * 24 * 60 * 60
+                    let note = "Note #\(i + 1)" + (i % 10 == 0 ? "\nMultiline entry" : "")
+                    try Entry(note: note, date: now.addingTimeInterval(timeOffset)).insert(db)
+                }
             }
+        } catch {
+            logger.error("Failed to create large mock data: \(error.localizedDescription, privacy: .private)")
+            // Return appState with partial or empty database rather than crashing
         }
         return appState
     }
