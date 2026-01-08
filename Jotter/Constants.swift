@@ -16,7 +16,7 @@ enum FontSize {
 
 // MARK: - Pagination
 enum Pagination {
-    static let historyPageSize: Int = 1000
+    static let historyPageSize: Int = 50
 }
 
 // MARK: - UI Timing
