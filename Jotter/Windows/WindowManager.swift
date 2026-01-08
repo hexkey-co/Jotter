@@ -17,13 +17,10 @@ class WindowManager {
     private let quickRecallWindow: QuickRecallWindow
     private let appState: AppState
 
-    /// Windows that use standard close behavior (excludes noteWindow which has special position-saving logic)
-    private var standardWindows: [NSWindow] {
-        [historyWindow, settingsWindow, quickRecallWindow]
+    /// All managed windows
+    private var allWindows: [NSWindow] {
+        [noteWindow, historyWindow, settingsWindow, quickRecallWindow]
     }
-
-    @AppStorage("noteWindowLocationX") private var noteWindowLocationX: Double = .nan
-    @AppStorage("noteWindowLocationY") private var noteWindowLocationY: Double = .nan
 
     init(
         noteWindow: NoteWindow,
@@ -57,17 +54,9 @@ class WindowManager {
     }
 
     @objc func closeCurrentWindow() {
-        // Special handling for note window to save position
-        if noteWindow.isKeyWindow {
-            let origin = noteWindow.frame.origin
-            noteWindowLocationX = origin.x
-            noteWindowLocationY = origin.y
-            noteWindow.orderOut(nil)
-            return
-        }
-
-        // Close any other key window
-        if let keyWindow = standardWindows.first(where: { $0.isKeyWindow }) {
+        // Close whichever window is currently key
+        // All windows use setFrameAutosaveName() for automatic position persistence
+        if let keyWindow = allWindows.first(where: { $0.isKeyWindow }) {
             keyWindow.orderOut(nil)
         }
     }
