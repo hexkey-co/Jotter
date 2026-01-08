@@ -211,9 +211,16 @@ class AppState: ObservableObject {
                 let entryTags = try EntryTag.filter(Column("tagId") == oldTagId).fetchAll(db)
 
                 for entryTag in entryTags {
-                    // Try to create association with new tag, ignore if it already exists
+                    // Try to create association with new tag, ignore if it already exists (due to unique constraint)
                     let newEntryTag = EntryTag(entryId: entryTag.entryId, tagId: newTagId)
-                    try? newEntryTag.insert(db)
+                    do {
+                        try newEntryTag.insert(db)
+                    } catch {
+                        // Expected to fail if association already exists; log only unexpected errors
+                        if !error.localizedDescription.contains("UNIQUE constraint") {
+                            logger.warning("Unexpected error creating entry-tag association during migration: \(error.localizedDescription, privacy: .private)")
+                        }
+                    }
                 }
 
                 // Delete the old tag (cascade will delete old entryTag associations)
