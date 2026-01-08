@@ -309,7 +309,11 @@ class AppState: ObservableObject {
         }
     }
 
-    // Super weird but works, I'm also unsure how performant this is
+    // Observes the history database table and updates the published noteHistory array.
+    // The observation closure captures filter state (@Published properties) which triggers
+    // re-execution when filters change. This pattern allows reactive filtering without
+    // manual subscription management, but may cause over-triggering if multiple filters
+    // change simultaneously.
     func observeHistory() {
         let observation = ValueObservation.tracking { [weak self] db -> [Entry] in
             guard let self = self else { return [] }

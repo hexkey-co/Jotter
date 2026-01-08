@@ -54,7 +54,8 @@ struct EntryView: SwiftUI.View {
             }
             Button {
                 let clipboard = NSPasteboard.general
-                // Not quite sure why I need to clear the contents before setting the string
+                // Clear existing clipboard contents to ensure proper ownership transfer
+                // and prevent conflicts with previous clipboard data types
                 clipboard.clearContents()
                 clipboard.setString(entry.note, forType: .string)
 
