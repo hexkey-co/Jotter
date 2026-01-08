@@ -345,6 +345,9 @@ class AppState: ObservableObject {
     // manual subscription management, but may cause over-triggering if multiple filters
     // change simultaneously.
     func observeHistory() {
+        // Cancel previous observation to prevent memory leak and duplicate updates
+        cancellableHistoryObservation?.cancel()
+
         let observation = ValueObservation.tracking { [weak self] db -> [Entry] in
             guard let self = self else { return [] }
 
