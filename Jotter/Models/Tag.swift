@@ -24,13 +24,18 @@ struct EntryTag: Codable, FetchableRecord, PersistableRecord {
 }
 
 extension Tag {
+    /// Cached regex pattern for tag extraction to avoid recompilation on every call
+    private static let tagRegex: NSRegularExpression? = {
+        let pattern = #"#([^\s#]+)"#
+        return try? NSRegularExpression(pattern: pattern)
+    }()
+
     /// Extracts tags from note content.
     /// A tag is defined as: # followed by non-whitespace characters
     /// Tags are trimmed to end with alphanumeric characters or emojis only.
     /// Examples: #hello #hello-world #123 #test_tag #idea: -> "idea" #bug! -> "bug" #what? -> "what"
     static func extractTags(from text: String) -> [String] {
-        let pattern = #"#([^\s#]+)"#
-        guard let regex = try? NSRegularExpression(pattern: pattern) else {
+        guard let regex = tagRegex else {
             return []
         }
 
