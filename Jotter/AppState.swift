@@ -628,19 +628,23 @@ class AppState: ObservableObject {
     }
 
     func fetchQuickRecallNotes() {
-        do {
-            let entries = try dbQueue.read { db -> [Entry] in
-                try Entry.order(Column("date").desc)
-                    .limit(quickRecallLimit)
-                    .fetchAll(db)
-            }
-            DispatchQueue.main.async {
-                self.quickRecallNotes = entries
-            }
-        } catch {
-            logger.error("Failed to fetch quick recall notes: \(error.localizedDescription, privacy: .private)")
-            DispatchQueue.main.async {
-                self.quickRecallNotes = []
+        Task.detached { [weak self] in
+            guard let self = self else { return }
+
+            do {
+                let entries = try self.dbQueue.read { db -> [Entry] in
+                    try Entry.order(Column("date").desc)
+                        .limit(self.quickRecallLimit)
+                        .fetchAll(db)
+                }
+                await MainActor.run {
+                    self.quickRecallNotes = entries
+                }
+            } catch {
+                logger.error("Failed to fetch quick recall notes: \(error.localizedDescription, privacy: .private)")
+                await MainActor.run {
+                    self.quickRecallNotes = []
+                }
             }
         }
     }
