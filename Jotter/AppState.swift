@@ -86,7 +86,15 @@ class AppState: ObservableObject {
         do {
             try fileManager.createDirectory(at: appSupportURL, withIntermediateDirectories: true)
         } catch {
-            Self.showFatalError("Initialization Failed", message: "Cannot create application support directory: \(error.localizedDescription)")
+            Self.showFatalError(
+                "Initialization Failed",
+                message: "Cannot create application support directory: \(error.localizedDescription)",
+                suggestions: [
+                    "Check disk space on your system drive",
+                    "Verify permissions for ~/Library/Application Support/",
+                    "Try running the application with administrator privileges"
+                ]
+            )
         }
 
         let dbURL = appSupportURL.appendingPathComponent(NOTES_DB_NAME)
@@ -95,7 +103,16 @@ class AppState: ObservableObject {
         do {
             self.dbQueue = try DatabaseQueue(path: dbURL.path)
         } catch {
-            Self.showFatalError("Database Initialization Failed", message: "Cannot initialize database: \(error.localizedDescription)")
+            Self.showFatalError(
+                "Database Initialization Failed",
+                message: "Cannot open database at \(dbURL.path): \(error.localizedDescription)",
+                suggestions: [
+                    "Check if the database file is corrupted: \(dbURL.path)",
+                    "Verify disk space is available",
+                    "Check file permissions for the database directory",
+                    "Try backing up and renaming the database file to force recreation"
+                ]
+            )
         }
 
         #if DEBUG
@@ -113,7 +130,15 @@ class AppState: ObservableObject {
                 do {
                     self.dbQueue = try DatabaseQueue(path: dbURL.path)
                 } catch {
-                    Self.showFatalError("Database Initialization Failed", message: "Cannot reinitialize database after reset: \(error.localizedDescription)")
+                    Self.showFatalError(
+                        "Database Initialization Failed",
+                        message: "Cannot reinitialize database after reset: \(error.localizedDescription)",
+                        suggestions: [
+                            "This is a debug-only feature that should not fail",
+                            "Check if another process is locking the database file",
+                            "Verify disk permissions"
+                        ]
+                    )
                 }
             }
         }
@@ -122,7 +147,17 @@ class AppState: ObservableObject {
         do {
             try migrateDatabaseIfNeeded()
         } catch {
-            Self.showFatalError("Database Setup Failed", message: "Cannot setup database schema: \(error.localizedDescription)")
+            Self.showFatalError(
+                "Database Migration Failed",
+                message: "Cannot upgrade database schema: \(error.localizedDescription)",
+                suggestions: [
+                    "Your existing data is safe and has NOT been modified",
+                    "Database location: \(dbURL.path)",
+                    "Back up the database file before attempting repairs",
+                    "Check application logs for detailed migration errors",
+                    "Contact support with the error message if issue persists"
+                ]
+            )
         }
 
         logger.debug("Setting up history observation")
@@ -483,12 +518,26 @@ class AppState: ObservableObject {
         }
     }
 
-    private static func showFatalError(_ title: String, message: String) -> Never {
+    private static func showFatalError(_ title: String, message: String, suggestions: [String] = []) -> Never {
         logger.error("\(title, privacy: .public): \(message, privacy: .private)")
+
         let alert = NSAlert()
         alert.messageText = title
-        alert.informativeText = message
         alert.alertStyle = .critical
+
+        // Build detailed informative text with actionable suggestions
+        var fullMessage = message
+
+        if !suggestions.isEmpty {
+            fullMessage += "\n\nSuggested actions:"
+            for (index, suggestion) in suggestions.enumerated() {
+                fullMessage += "\n\(index + 1). \(suggestion)"
+            }
+        }
+
+        fullMessage += "\n\nYour data is preserved on disk. Please resolve the issue and restart the application."
+
+        alert.informativeText = fullMessage
         alert.addButton(withTitle: "Quit")
         alert.runModal()
         fatalError("\(title): \(message)")
