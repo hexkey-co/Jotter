@@ -661,9 +661,16 @@ class AppState: ObservableObject {
                     logger.debug("Export successful to \(url.path, privacy: .private)")
                 } catch {
                     logger.error("Failed to export data: \(error.localizedDescription, privacy: .private)")
-                    // Update error on main thread since it's @Published
+                    // Show error alert and update error state on main thread
                     await MainActor.run {
                         self.lastError = .exportFailed(error.localizedDescription)
+
+                        let alert = NSAlert()
+                        alert.messageText = "Export Failed"
+                        alert.informativeText = error.localizedDescription
+                        alert.alertStyle = .warning
+                        alert.addButton(withTitle: "OK")
+                        alert.runModal()
                     }
                 }
             }
