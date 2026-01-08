@@ -13,14 +13,9 @@ import KeyboardShortcuts
 import UniformTypeIdentifiers
 
 // Configuration for export menu items
-private class ExportConfig {
+private struct ExportConfig {
     let format: SupportedExtensions
     let interval: ExportTimeInterval?
-
-    init(format: SupportedExtensions, interval: ExportTimeInterval?) {
-        self.format = format
-        self.interval = interval
-    }
 }
 
 class AppDelegate: NSObject, NSApplicationDelegate {
