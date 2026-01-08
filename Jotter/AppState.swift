@@ -53,15 +53,15 @@ class AppState: ObservableObject {
     // Pagination
     @Published var currentPage: Int = 0
     @Published var totalPages: Int = 0
-    let pageSize: Int = HISTORY_PAGE_SIZE
+    let pageSize: Int = Pagination.historyPageSize
 
     // Quick Recall
     @Published var quickRecallNotes: [Entry] = []
     @AppStorage("quickRecallLimit") var quickRecallLimit: Int = 5
 
-    @AppStorage("noteFontName") private var fontName: String = NSFont.systemFont(ofSize: DEFAULT_FONT_SIZE).fontName
-    @AppStorage("noteFontSize") private var fontSize: Double = DEFAULT_FONT_SIZE
-    @Published private(set) var _noteFont: NSFont = .systemFont(ofSize: DEFAULT_FONT_SIZE)
+    @AppStorage("noteFontName") private var fontName: String = NSFont.systemFont(ofSize: FontSize.default).fontName
+    @AppStorage("noteFontSize") private var fontSize: Double = FontSize.default
+    @Published private(set) var _noteFont: NSFont = .systemFont(ofSize: FontSize.default)
     var noteFont: Binding<NSFont> {
         .init(
             get: { self._noteFont },

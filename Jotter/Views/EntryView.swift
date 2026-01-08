@@ -45,7 +45,7 @@ struct EntryView: SwiftUI.View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(Self.dateFormatter.string(from: entry.date))")
                     .fontDesign(.monospaced)
-                    .font(.system(size: ENTRY_DATE_FONT_SIZE))
+                    .font(.system(size: FontSize.entryDate))
                     .foregroundStyle(.secondary)
 
                 Text(entry.note)
@@ -66,7 +66,7 @@ struct EntryView: SwiftUI.View {
                 showCopiedFeedback = true
                 // Use Task with proper cancellation instead of DispatchQueue.asyncAfter
                 feedbackTask = Task { @MainActor in
-                    try? await Task.sleep(nanoseconds: UInt64(COPIED_FEEDBACK_DURATION * 1_000_000_000))
+                    try? await Task.sleep(nanoseconds: UInt64(UITiming.copiedFeedbackDuration * 1_000_000_000))
                     if !Task.isCancelled {
                         showCopiedFeedback = false
                     }

@@ -8,12 +8,18 @@
 import Foundation
 
 // MARK: - Font Sizes
-let DEFAULT_FONT_SIZE: Double = 16.0
-let ENTRY_DATE_FONT_SIZE: Double = 10.0
-let QUICK_RECALL_DATE_FONT_SIZE: Double = 12.0
+enum FontSize {
+    static let `default`: Double = 16.0
+    static let entryDate: Double = 10.0
+    static let quickRecallDate: Double = 12.0
+}
 
 // MARK: - Pagination
-let HISTORY_PAGE_SIZE: Int = 1000
+enum Pagination {
+    static let historyPageSize: Int = 1000
+}
 
 // MARK: - UI Timing
-let COPIED_FEEDBACK_DURATION: TimeInterval = 1.5
+enum UITiming {
+    static let copiedFeedbackDuration: TimeInterval = 1.5
+}
