@@ -39,12 +39,12 @@
 				Bundle.swift,
 				"KeyboardShortcuts++.swift",
 				main.swift,
+				Models/Entry.swift,
 				Models/ExportTimeInterval.swift,
 				Models/HistoryFilterType.swift,
 				Models/SupportedExtensions.swift,
 				"NSWindow++.swift",
 				Views/CustomIntervalView.swift,
-				Views/Entry.swift,
 				Views/FontSelectionView.swift,
 				Views/HistoryView.swift,
 				Views/NoteView.swift,
@@ -453,7 +453,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.2.1;
+				MARKETING_VERSION = 0.2.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "io.github.jmg-duarte.Jotter";
 				PRODUCT_NAME = Jotter;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -483,7 +483,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.2.1;
+				MARKETING_VERSION = 0.2.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "io.github.jmg-duarte.Jotter";
 				PRODUCT_NAME = Jotter;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -513,7 +513,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.2.1;
+				MARKETING_VERSION = 0.2.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "io.github.jmg-duarte.Jotter";
 				PRODUCT_NAME = Jotter;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -543,7 +543,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.2.1;
+				MARKETING_VERSION = 0.2.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "io.github.jmg-duarte.Jotter";
 				PRODUCT_NAME = Jotter;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -560,7 +560,7 @@
 				DEVELOPMENT_TEAM = 387A3F6PA6;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 15.6;
-				MARKETING_VERSION = 0.2.1;
+				MARKETING_VERSION = 0.2.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "io.github.jmg-duarte.JotterTests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
@@ -581,7 +581,7 @@
 				DEVELOPMENT_TEAM = 387A3F6PA6;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 15.6;
-				MARKETING_VERSION = 0.2.1;
+				MARKETING_VERSION = 0.2.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "io.github.jmg-duarte.JotterTests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;

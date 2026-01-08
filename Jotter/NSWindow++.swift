@@ -1,6 +1,6 @@
 //
 //  NSWindow++.swift
-//  Test
+//  Jotter
 //
 //  Created by José Duarte on 05/01/2025.
 //

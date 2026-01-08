@@ -1,6 +1,6 @@
 //
 //  main.swift
-//  Test
+//  Jotter
 //
 //  Created by José Duarte on 29/12/2024.
 //

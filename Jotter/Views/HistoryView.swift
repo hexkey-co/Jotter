@@ -1,6 +1,6 @@
 //
 //  HistoryView.swift
-//  Test
+//  Jotter
 //
 //  Created by José Duarte on 31/12/2024.
 //
