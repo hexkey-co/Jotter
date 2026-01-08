@@ -19,6 +19,7 @@ struct EntryView: SwiftUI.View {
     @State private var showCopiedFeedback = false
     @State private var showDeleteError = false
     @State private var deleteErrorMessage = ""
+    @State private var feedbackTask: Task<Void, Never>?
 
     private static let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -59,9 +60,16 @@ struct EntryView: SwiftUI.View {
                 clipboard.clearContents()
                 clipboard.setString(entry.note, forType: .string)
 
+                // Cancel any existing feedback task
+                feedbackTask?.cancel()
+
                 showCopiedFeedback = true
-                DispatchQueue.main.asyncAfter(deadline: .now() + COPIED_FEEDBACK_DURATION) {
-                    showCopiedFeedback = false
+                // Use Task with proper cancellation instead of DispatchQueue.asyncAfter
+                feedbackTask = Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: UInt64(COPIED_FEEDBACK_DURATION * 1_000_000_000))
+                    if !Task.isCancelled {
+                        showCopiedFeedback = false
+                    }
                 }
             } label: {
                 if showCopiedFeedback {
@@ -102,6 +110,10 @@ struct EntryView: SwiftUI.View {
             Button("OK", role: .cancel) { }
         } message: {
             Text(deleteErrorMessage)
+        }
+        .onDisappear {
+            // Cancel feedback task when view disappears to prevent crashes
+            feedbackTask?.cancel()
         }
     }
 }
