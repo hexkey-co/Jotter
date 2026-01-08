@@ -33,7 +33,7 @@ struct EntryView: SwiftUI.View {
             }
             logger.debug("Entry deleted successfully")
         } catch {
-            logger.error("Failed to delete entry: \(error.localizedDescription)")
+            logger.error("Failed to delete entry: \(error.localizedDescription, privacy: .private)")
             deleteErrorMessage = error.localizedDescription
             showDeleteError = true
         }

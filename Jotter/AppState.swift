@@ -84,7 +84,7 @@ class AppState: ObservableObject {
         }
 
         let dbURL = appSupportURL.appendingPathComponent(NOTES_DB_NAME)
-        logger.info("Database location: \(dbURL.path, privacy: .public)")
+        logger.info("Database location: \(dbURL.path, privacy: .private)")
 
         do {
             self.dbQueue = try DatabaseQueue(path: dbURL.path)
@@ -97,7 +97,7 @@ class AppState: ObservableObject {
         if shouldResetDebugDB {
             let dbPath = dbURL.path
             if FileManager.default.fileExists(atPath: dbPath) {
-                logger.warning("[DEBUG MODE] Deleting database file at: \(dbPath)")
+                logger.warning("[DEBUG MODE] Deleting database file at: \(dbPath, privacy: .private)")
                 try? FileManager.default.removeItem(at: dbURL)
                 // Also remove WAL and SHM files if they exist
                 try? FileManager.default.removeItem(atPath: dbPath + "-wal")
@@ -146,7 +146,7 @@ class AppState: ObservableObject {
             try migrator.migrate(dbQueue)
             logger.info("Database migrations completed successfully")
         } catch {
-            logger.error("Database migration failed: \(error.localizedDescription)")
+            logger.error("Database migration failed: \(error.localizedDescription, privacy: .private)")
             throw AppError.saveFailed("Migration failed: \(error.localizedDescription)")
         }
     }
@@ -203,7 +203,7 @@ class AppState: ObservableObject {
             // Check if a tag with the cleaned name already exists
             if let existingTag = try Tag.filter(Column("name") == cleanedName).fetchOne(db) {
                 // Merge: reassign all entry associations to the existing cleaned tag
-                logger.info("Merging tag '\(tag.name)' into existing '\(cleanedName)'")
+                logger.info("Merging tag '\(tag.name, privacy: .private)' into existing '\(cleanedName, privacy: .private)'")
 
                 guard let oldTagId = tag.id, let newTagId = existingTag.id else { continue }
 
@@ -220,7 +220,7 @@ class AppState: ObservableObject {
                 try tag.delete(db)
             } else {
                 // Simply rename the tag
-                logger.info("Renaming tag '\(tag.name)' to '\(cleanedName)'")
+                logger.info("Renaming tag '\(tag.name, privacy: .private)' to '\(cleanedName, privacy: .private)'")
                 try db.execute(sql: "UPDATE tag SET name = ? WHERE id = ?", arguments: [cleanedName, tag.id])
             }
         }
@@ -236,7 +236,7 @@ class AppState: ObservableObject {
 
                 try dbQueue.write { db in
                     try entry.insert(db)
-                    logger.debug("Inserted entry with ID: \(entry.id.uuidString)")
+                    logger.debug("Inserted entry with ID: \(entry.id.uuidString, privacy: .private)")
 
                     // Verify the entry exists in the database
                     let entryExists = try Entry.fetchOne(db, key: entry.id.uuidString) != nil
@@ -257,10 +257,10 @@ class AppState: ObservableObject {
 
                         // Create entry-tag association
                         guard let tagId = tag.id else {
-                            logger.error("Tag ID unexpectedly nil for tag: \(tagName)")
+                            logger.error("Tag ID unexpectedly nil for tag: \(tagName, privacy: .private)")
                             continue
                         }
-                        logger.debug("Creating entry-tag association: entryId=\(entry.id.uuidString), tagId=\(tagId)")
+                        logger.debug("Creating entry-tag association: entryId=\(entry.id.uuidString, privacy: .private), tagId=\(tagId, privacy: .private)")
                         let entryTag = EntryTag(entryId: entry.id.uuidString, tagId: tagId)
                         try entryTag.insert(db)
                     }
@@ -271,7 +271,7 @@ class AppState: ObservableObject {
                 logger.debug("Note saved successfully with \(tagNames.count) tag(s)")
             }
         } catch {
-            logger.error("Failed to save note: \(error.localizedDescription)")
+            logger.error("Failed to save note: \(error.localizedDescription, privacy: .private)")
             lastError = .saveFailed(error.localizedDescription)
         }
     }
@@ -304,7 +304,7 @@ class AppState: ObservableObject {
             }
             totalPages = max(1, (count + pageSize - 1) / pageSize)
         } catch {
-            logger.error("Failed to update total pages: \(error.localizedDescription)")
+            logger.error("Failed to update total pages: \(error.localizedDescription, privacy: .private)")
             totalPages = 1
         }
     }
@@ -351,7 +351,7 @@ class AppState: ObservableObject {
         cancellableHistoryObservation = observation.start(
             in: dbQueue,
             onError: { error in
-                logger.error("Failed to observe history: \(error.localizedDescription)")
+                logger.error("Failed to observe history: \(error.localizedDescription, privacy: .private)")
             },
             onChange: { [weak self] noteHistory in
                 self?.noteHistory = noteHistory
@@ -411,7 +411,7 @@ class AppState: ObservableObject {
                 self.quickRecallNotes = entries
             }
         } catch {
-            logger.error("Failed to fetch quick recall notes: \(error.localizedDescription)")
+            logger.error("Failed to fetch quick recall notes: \(error.localizedDescription, privacy: .private)")
             DispatchQueue.main.async {
                 self.quickRecallNotes = []
             }
@@ -430,9 +430,9 @@ class AppState: ObservableObject {
             do {
                 let data = try self?.encodeHistory(as: format, interval: interval) ?? Data()
                 try data.write(to: url)
-                logger.debug("Export successful to \(url.path)")
+                logger.debug("Export successful to \(url.path, privacy: .private)")
             } catch {
-                logger.error("Failed to export data: \(error.localizedDescription)")
+                logger.error("Failed to export data: \(error.localizedDescription, privacy: .private)")
                 // Update error on main thread since it's @Published
                 DispatchQueue.main.async {
                     self?.lastError = .exportFailed(error.localizedDescription)
@@ -442,7 +442,7 @@ class AppState: ObservableObject {
     }
 
     private static func showFatalError(_ title: String, message: String) -> Never {
-        logger.error("\(title): \(message)")
+        logger.error("\(title, privacy: .public): \(message, privacy: .private)")
         let alert = NSAlert()
         alert.messageText = title
         alert.informativeText = message
