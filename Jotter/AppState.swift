@@ -23,6 +23,12 @@ private let NOTES_DB_NAME: String = {
     #endif
 }()
 
+/// Main application state managing notes, history, and database operations.
+///
+/// Threading model:
+/// - All @Published properties must be accessed/modified on the main thread
+/// - Database operations (dbQueue.read/write) can run on any thread
+/// - Heavy database queries and encoding run on background threads to avoid blocking UI
 class AppState: ObservableObject {
     // Reads from environment variable RESET_DEBUG_DB
     // Set this in Xcode scheme: Edit Scheme → Run → Arguments → Environment Variables
@@ -450,16 +456,25 @@ class AppState: ObservableObject {
 
         savePanel.begin { [weak self] response in
             guard response == .OK, let url = savePanel.url else { return }
+            guard let self = self else { return }
 
-            do {
-                let data = try self?.encodeHistory(as: format, interval: interval) ?? Data()
-                try data.write(to: url)
-                logger.debug("Export successful to \(url.path, privacy: .private)")
-            } catch {
-                logger.error("Failed to export data: \(error.localizedDescription, privacy: .private)")
-                // Update error on main thread since it's @Published
-                DispatchQueue.main.async {
-                    self?.lastError = .exportFailed(error.localizedDescription)
+            // Perform heavy database query and encoding on background thread
+            Task.detached { [weak self] in
+                guard let self = self else { return }
+
+                do {
+                    // Database read and JSON/TXT encoding happen here (off main thread)
+                    let data = try self.encodeHistory(as: format, interval: interval)
+
+                    // File I/O also off main thread
+                    try data.write(to: url)
+                    logger.debug("Export successful to \(url.path, privacy: .private)")
+                } catch {
+                    logger.error("Failed to export data: \(error.localizedDescription, privacy: .private)")
+                    // Update error on main thread since it's @Published
+                    await MainActor.run {
+                        self.lastError = .exportFailed(error.localizedDescription)
+                    }
                 }
             }
         }
