@@ -25,9 +25,16 @@ private let NOTES_DB_NAME: String = {
 
 /// Main application state managing notes, history, and database operations.
 ///
+/// This class serves as the central data store for the Jotter application, handling:
+/// - SQLite database operations via GRDB
+/// - Note content and history management
+/// - Filtering, pagination, and tag search
+/// - Export functionality
+/// - Font preferences
+///
 /// Threading model:
-/// - All @Published properties must be accessed/modified on the main thread
-/// - Database operations (dbQueue.read/write) can run on any thread
+/// - All `@Published` properties must be accessed/modified on the main thread
+/// - Database operations (`dbQueue.read/write`) can run on any thread
 /// - Heavy database queries and encoding run on background threads to avoid blocking UI
 class AppState: ObservableObject {
     // Reads from environment variable RESET_DEBUG_DB

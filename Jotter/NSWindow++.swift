@@ -10,6 +10,11 @@ import Cocoa
 import SwiftUI
 
 extension NSWindow {
+    /// Safely shows the window, repositioning to center if out of screen bounds.
+    ///
+    /// This method checks if the window is fully visible on the main screen.
+    /// If any part of the window is off-screen, it centers the window on the screen.
+    /// Then makes the window key, orders it front, and activates the application.
     func safeShowWindow() {
         if let screen = NSScreen.main {
             let windowEndX = self.frame.origin.x + self.frame.width

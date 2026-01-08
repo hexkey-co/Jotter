@@ -11,6 +11,11 @@ import OSLog
 
 private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.jotter", category: "Entry")
 
+/// A note entry with content, timestamp, and optional tags.
+///
+/// This is the primary data model for the Jotter app, persisted in SQLite via GRDB.
+/// Each entry has a unique UUID identifier and can be associated with multiple tags
+/// through the `EntryTag` junction table.
 struct Entry:
         Identifiable,
         Hashable,

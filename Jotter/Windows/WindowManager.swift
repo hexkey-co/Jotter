@@ -9,6 +9,10 @@ import Foundation
 import Combine
 import SwiftUI
 
+/// Manages all application windows (note, history, settings, quick recall).
+///
+/// Provides centralized window visibility control and lifecycle management.
+/// All windows use automatic frame persistence via `setFrameAutosaveName()`.
 class WindowManager {
 
     private let noteWindow: NoteWindow
