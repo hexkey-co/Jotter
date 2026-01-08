@@ -53,7 +53,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         localEventMonitor = setupLocalEventMonitor()
 
-        // Strong bound on self is ok since the AppDelegate has the lifetime of the app
+        // Strong capture of self is intentional and safe:
+        // - AppDelegate lives for the entire app lifetime
+        // - KeyboardShortcuts.onKeyDown() stores the closure globally
+        // - No retain cycle: closure → AppDelegate (but AppDelegate doesn't retain the closure)
+        // - Using [weak self] would cause unnecessary nil checks since AppDelegate never deallocates
         KeyboardShortcuts.onKeyDown(for: .showNotes) { [self] in
             self.windowManager.showNoteWindow()
         }
