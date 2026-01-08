@@ -45,15 +45,17 @@ struct Entry:
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
 
-        // Try to decode UUID, with fallback and warning for corrupted data
+        // Decode UUID with strict validation
         if let uuidString = try? container.decode(String.self, forKey: .id) {
-            if let uuid = UUID(uuidString: uuidString) {
-                self.id = uuid
-            } else {
-                // Log warning about corrupted UUID data
-                logger.warning("Corrupted UUID string in database: '\(uuidString, privacy: .private)'. Generating new UUID.")
-                self.id = UUID()
+            guard let uuid = UUID(uuidString: uuidString) else {
+                logger.error("Corrupted UUID string in database: '\(uuidString, privacy: .private)'")
+                throw DecodingError.dataCorruptedError(
+                    forKey: .id,
+                    in: container,
+                    debugDescription: "Invalid UUID string: '\(uuidString)'"
+                )
             }
+            self.id = uuid
         } else {
             self.id = try container.decode(UUID.self, forKey: .id)
         }
