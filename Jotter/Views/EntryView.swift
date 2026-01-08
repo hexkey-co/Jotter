@@ -29,10 +29,7 @@ struct EntryView: SwiftUI.View {
 
     private func deleteEntry() {
         do {
-            try appState.dbQueue.write { db -> Void in
-                try entry.delete(db)
-            }
-            logger.debug("Entry deleted successfully")
+            try appState.deleteEntry(entry)
         } catch {
             logger.error("Failed to delete entry: \(error.localizedDescription, privacy: .private)")
             deleteErrorMessage = error.localizedDescription

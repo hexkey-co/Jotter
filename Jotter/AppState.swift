@@ -418,6 +418,13 @@ class AppState: ObservableObject {
         logger.info("Tag punctuation cleanup complete")
     }
 
+    func deleteEntry(_ entry: Entry) throws {
+        try dbQueue.write { db in
+            try entry.delete(db)
+        }
+        logger.debug("Entry deleted successfully: \(entry.id.uuidString, privacy: .private)")
+    }
+
     func saveNoteContent() {
         do {
             if !noteContent.isEmpty {
