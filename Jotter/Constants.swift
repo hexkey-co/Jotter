@@ -22,4 +22,5 @@ enum Pagination {
 // MARK: - UI Timing
 enum UITiming {
     static let copiedFeedbackDuration: TimeInterval = 1.5
+    static let historyRefreshDebounce: TimeInterval = 0.3
 }

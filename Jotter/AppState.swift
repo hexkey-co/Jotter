@@ -82,6 +82,7 @@ class AppState: ObservableObject {
 
     var dbQueue: DatabaseQueue
     private var cancellableHistoryObservation: AnyDatabaseCancellable?
+    private var refreshTask: Task<Void, Never>?
 
     init() {
         logger.info("Initializing AppState")
@@ -570,8 +571,18 @@ class AppState: ObservableObject {
     }
 
     func refreshHistory() {
-        currentPage = 0
-        observeHistory()
+        // Cancel any pending refresh
+        refreshTask?.cancel()
+
+        // Debounce refresh to avoid excessive observation recreation
+        refreshTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(UITiming.historyRefreshDebounce * 1_000_000_000))
+
+            if !Task.isCancelled {
+                self?.currentPage = 0
+                self?.observeHistory()
+            }
+        }
     }
 
     private func fetchAllEntries(dateRange: (from: Date, to: Date)? = nil) throws -> [Entry] {
