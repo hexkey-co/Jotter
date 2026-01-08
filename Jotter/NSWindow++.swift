@@ -14,6 +14,8 @@ extension NSWindow {
         if let screen = NSScreen.main {
             let windowEndX = self.frame.origin.x + self.frame.width
             let windowEndY = self.frame.origin.y + self.frame.height
+            let screenEndX = screen.frame.origin.x + screen.frame.width
+            let screenEndY = screen.frame.origin.y + screen.frame.height
 
             // Check if the window is partially out of the screen and move it back to the center
             // NOTE: we could also pop it just into place, but this feels like a better preset
@@ -21,8 +23,8 @@ extension NSWindow {
             if
                 self.frame.origin.x < screen.frame.origin.x ||
                 self.frame.origin.y < screen.frame.origin.y ||
-                windowEndX > screen.frame.width ||
-                windowEndY > screen.frame.height
+                windowEndX > screenEndX ||
+                windowEndY > screenEndY
             {
                 // Origin (for both screen and window) is bottom left, growing upwards and to the right
                 // Add half of the screen size - half of the window size to center
