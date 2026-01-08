@@ -15,22 +15,15 @@ enum ExportTimeInterval {
     case custom(from: Date, to: Date)
 
     var dateRange: (from: Date, to: Date)? {
-        let now = Date()
-        let calendar = Calendar.current
-
         switch self {
         case .allTime:
             return nil
         case .last24Hours:
-            return (from: now.addingTimeInterval(-24 * 60 * 60), to: now)
+            return DateRangeCalculator.last24Hours()
         case .yesterday:
-            let startOfToday = calendar.startOfDay(for: now)
-            guard let startOfYesterday = calendar.date(byAdding: .day, value: -1, to: startOfToday) else {
-                return nil
-            }
-            return (from: startOfYesterday, to: startOfToday)
+            return DateRangeCalculator.yesterday()
         case .last7Days:
-            return (from: now.addingTimeInterval(-7 * 24 * 60 * 60), to: now)
+            return DateRangeCalculator.last7Days()
         case .custom(let from, let to):
             return (from: from, to: to)
         }
