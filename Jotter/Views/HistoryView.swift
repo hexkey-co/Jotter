@@ -111,7 +111,7 @@ struct HistoryView: View {
             } else {
                 VStack(spacing: 0) {
                     List(appState.noteHistory) { note in
-                        Entry.View(entry: note, appState: appState)
+                        EntryView(entry: note, appState: appState)
                             .padding(.horizontal, 2)
                             .padding(.vertical, 4)
                             .listRowSeparator(.visible)
