@@ -48,7 +48,7 @@ class SettingsWindow: NSWindow {
         // Let the window size itself to fit the content
         self.setContentSize(hostingView.fittingSize)
 
-        self.minSize = NSSize(width: 500, height: 100)
-        self.maxSize = NSSize(width: 800, height: 1200)
+        self.minSize = WindowSizeConstraints.settings.minSize
+        self.maxSize = WindowSizeConstraints.settings.maxSize
     }
 }
