@@ -47,7 +47,7 @@ class AppState: ObservableObject {
     // Pagination
     @Published var currentPage: Int = 0
     @Published var totalPages: Int = 0
-    let pageSize: Int = 1000
+    let pageSize: Int = HISTORY_PAGE_SIZE
 
     // Quick Recall
     @Published var quickRecallNotes: [Entry] = []

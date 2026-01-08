@@ -44,7 +44,7 @@ struct EntryView: SwiftUI.View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(Self.dateFormatter.string(from: entry.date))")
                     .fontDesign(.monospaced)
-                    .font(.system(size: 10.0)) // TODO: make customizable
+                    .font(.system(size: ENTRY_DATE_FONT_SIZE))
                     .foregroundStyle(.secondary)
 
                 Text(entry.note)
@@ -60,7 +60,7 @@ struct EntryView: SwiftUI.View {
                 clipboard.setString(entry.note, forType: .string)
 
                 showCopiedFeedback = true
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + COPIED_FEEDBACK_DURATION) {
                     showCopiedFeedback = false
                 }
             } label: {

@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-let DEFAULT_FONT_SIZE: Double = 16.0
-
 struct FontSelectionView: View {
     @Binding var selectedFont: NSFont
 

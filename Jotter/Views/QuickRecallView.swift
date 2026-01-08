@@ -45,7 +45,7 @@ struct QuickRecallView: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(Self.dateFormatter.string(from: entry.date))
                                     .fontDesign(.monospaced)
-                                    .font(.system(size: 12.0))
+                                    .font(.system(size: QUICK_RECALL_DATE_FONT_SIZE))
                                     .foregroundStyle(.secondary)
 
                                 Text(entry.note)
