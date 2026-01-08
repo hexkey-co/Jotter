@@ -298,21 +298,38 @@ class AppState: ObservableObject {
     }
 
     private func updateTotalPages() {
-        do {
-            let count = try dbQueue.read { db in
-                var query = Entry.all()
-                if let range = currentFilterDateRange {
-                    query = query.filter(Column("date") >= range.from && Column("date") <= range.to)
-                } else if historyFilterType != .allTime {
-                    // Use custom date range when not "All Time"
-                    query = query.filter(Column("date") >= historyFilterFromDate && Column("date") <= historyFilterToDate)
+        // Capture filter state to avoid reading @Published properties on background thread
+        let filterType = historyFilterType
+        let filterFromDate = historyFilterFromDate
+        let filterToDate = historyFilterToDate
+        let range = currentFilterDateRange
+
+        // Run database query on background queue
+        Task.detached { [weak self] in
+            guard let self = self else { return }
+
+            do {
+                let count = try self.dbQueue.read { db in
+                    var query = Entry.all()
+                    if let range = range {
+                        query = query.filter(Column("date") >= range.from && Column("date") <= range.to)
+                    } else if filterType != .allTime {
+                        // Use custom date range when not "All Time"
+                        query = query.filter(Column("date") >= filterFromDate && Column("date") <= filterToDate)
+                    }
+                    return try query.fetchCount(db)
                 }
-                return try query.fetchCount(db)
+
+                // Update @Published property on main thread
+                await MainActor.run {
+                    self.totalPages = max(1, (count + self.pageSize - 1) / self.pageSize)
+                }
+            } catch {
+                logger.error("Failed to update total pages: \(error.localizedDescription, privacy: .private)")
+                await MainActor.run {
+                    self.totalPages = 1
+                }
             }
-            totalPages = max(1, (count + pageSize - 1) / pageSize)
-        } catch {
-            logger.error("Failed to update total pages: \(error.localizedDescription, privacy: .private)")
-            totalPages = 1
         }
     }
 
