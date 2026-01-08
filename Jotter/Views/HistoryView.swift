@@ -29,61 +29,69 @@ struct HistoryView: View {
         .foregroundStyle(.gray)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
+    
+    var dateFilter: some View {
+        // Date filter section
+        HStack(spacing: 8) {
+            Picker("Filter:", selection: $appState.historyFilterType) {
+                ForEach(HistoryFilterType.allCases, id: \.self) { filter in
+                    Text(filter.rawValue).tag(filter)
+                }
+            }
+            .fixedSize()
+            .onChange(of: appState.historyFilterType) { _, newValue in
+                appState.updateHistoryFilterDates(newValue)
+                appState.refreshHistory()
+            }
+
+            DatePicker("From:", selection: $appState.historyFilterFromDate, displayedComponents: [.date, .hourAndMinute])
+                .fixedSize()
+                .onChange(of: appState.historyFilterFromDate) { _, _ in
+                    if appState.historyFilterType != .custom {
+                        appState.historyFilterType = .custom
+                    }
+                    appState.refreshHistory()
+                }
+            
+            DatePicker("To:", selection: $appState.historyFilterToDate, displayedComponents: [.date, .hourAndMinute])
+                .fixedSize()
+                .onChange(of: appState.historyFilterToDate) { _, _ in
+                    if appState.historyFilterType != .custom {
+                        appState.historyFilterType = .custom
+                    }
+                    appState.refreshHistory()
+                }
+        }
+        
+    }
+    
+    var tagFilter: some View {
+        // Tag search field
+        HStack(spacing: 8) {
+            Image(systemName: "tag")
+                .foregroundColor(.secondary)
+            TextField("Search by tag prefix...", text: $appState.historyTagSearch)
+                .textFieldStyle(.roundedBorder)
+                .onChange(of: appState.historyTagSearch) { _, _ in
+                    appState.refreshHistory()
+                }
+            if !appState.historyTagSearch.isEmpty {
+                Button(action: {
+                    appState.historyTagSearch = ""
+                    appState.refreshHistory()
+                }) {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundColor(.secondary)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
 
     var filters: some View {
         VStack(spacing: 8) {
-            // Date filter section
-            HStack(spacing: 8) {
-                Picker("Filter:", selection: $appState.historyFilterType) {
-                    ForEach(HistoryFilterType.allCases, id: \.self) { filter in
-                        Text(filter.rawValue).tag(filter)
-                    }
-                }
-                .fixedSize()
-                .onChange(of: appState.historyFilterType) { _, newValue in
-                    appState.updateHistoryFilterDates(newValue)
-                    appState.refreshHistory()
-                }
-
-                DatePicker("From:", selection: $appState.historyFilterFromDate, displayedComponents: [.date, .hourAndMinute])
-                    .fixedSize()
-                    .onChange(of: appState.historyFilterFromDate) { _, _ in
-                        if appState.historyFilterType != .custom {
-                            appState.historyFilterType = .custom
-                        }
-                        appState.refreshHistory()
-                    }
-                
-                DatePicker("To:", selection: $appState.historyFilterToDate, displayedComponents: [.date, .hourAndMinute])
-                    .fixedSize()
-                    .onChange(of: appState.historyFilterToDate) { _, _ in
-                        if appState.historyFilterType != .custom {
-                            appState.historyFilterType = .custom
-                        }
-                        appState.refreshHistory()
-                    }
-            }
-            
-            // Tag search field
-            HStack(spacing: 8) {
-                Image(systemName: "tag")
-                    .foregroundColor(.secondary)
-                TextField("Search by tag prefix...", text: $appState.historyTagSearch)
-                    .textFieldStyle(.roundedBorder)
-                    .onChange(of: appState.historyTagSearch) { _, _ in
-                        appState.refreshHistory()
-                    }
-                if !appState.historyTagSearch.isEmpty {
-                    Button(action: {
-                        appState.historyTagSearch = ""
-                        appState.refreshHistory()
-                    }) {
-                        Image(systemName: "xmark.circle.fill")
-                            .foregroundColor(.secondary)
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
+            dateFilter
+            tagFilter
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal)
@@ -102,9 +110,19 @@ struct HistoryView: View {
                 self.empty
             } else {
                 VStack(spacing: 0) {
-                    List(appState.noteHistory, id: \.self) { note in
+                    List(appState.noteHistory) { note in
                         Entry.View(entry: note, appState: appState)
+                            .padding(.horizontal, 2)
+                            .padding(.vertical, 4)
+                            .listRowSeparator(.visible)
+                            // sarunw to the save again
+                            // https://sarunw.com/posts/swiftui-list-row-separator-insets/
+                            .alignmentGuide(.listRowSeparatorLeading) { _ in
+                                return -8
+                            }
                     }
+                    .listStyle(.plain)
+                
 
                     // Pagination controls
                     if appState.totalPages > 1 {

@@ -58,7 +58,6 @@ struct QuickRecallView: View {
 
                             if entry.id != appState.quickRecallNotes.last?.id {
                                 Divider()
-                                    .padding(.leading, 8)
                             }
                         }
                     }

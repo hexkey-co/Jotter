@@ -105,14 +105,17 @@ class Entry:
 
         var body: some SwiftUI.View {
             HStack {
-                Text("\(Self.dateFormatter.string(from: entry.date))")
-                    .fontDesign(.monospaced)
-                    .font(.system(size: 12.0))
-                
-                Text(entry.note)
-                    .fontDesign(.rounded)
-                    .frame(maxWidth: .infinity, alignment: .topLeading)
-                
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("\(Self.dateFormatter.string(from: entry.date))")
+                        .fontDesign(.monospaced)
+                        .font(.system(size: 10.0)) // TODO: make customizable
+                        .foregroundStyle(.secondary)
+                    
+                    Text(entry.note)
+                        .fontDesign(.rounded)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .textSelection(.enabled)
+                }
                 Button {
                     let clipboard = NSPasteboard.general
                     // Not quite sure why I need to clear the contents before setting the string
