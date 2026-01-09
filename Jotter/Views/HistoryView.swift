@@ -30,68 +30,18 @@ struct HistoryView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
     
-    var dateFilter: some View {
-        // Date filter section
-        HStack(spacing: 8) {
-            Picker("Filter:", selection: $appState.historyFilter.type) {
-                ForEach(HistoryFilterType.allCases, id: \.self) { filter in
-                    Text(filter.rawValue).tag(filter)
-                }
-            }
-            .fixedSize()
-            .onChange(of: appState.historyFilter.type) { _, newValue in
-                appState.updateHistoryFilterDates(newValue)
-                appState.refreshHistory()
-            }
-
-            DatePicker("From:", selection: $appState.historyFilter.fromDate, displayedComponents: [.date, .hourAndMinute])
-                .fixedSize()
-                .onChange(of: appState.historyFilter.fromDate) { _, _ in
-                    if appState.historyFilter.type != .custom {
-                        appState.historyFilter.type = .custom
-                    }
-                    appState.refreshHistory()
-                }
-
-            DatePicker("To:", selection: $appState.historyFilter.toDate, displayedComponents: [.date, .hourAndMinute])
-                .fixedSize()
-                .onChange(of: appState.historyFilter.toDate) { _, _ in
-                    if appState.historyFilter.type != .custom {
-                        appState.historyFilter.type = .custom
-                    }
-                    appState.refreshHistory()
-                }
-        }
-
-    }
-    
-    var tagFilter: some View {
-        // Tag search field
-        HStack(spacing: 8) {
-            Image(systemName: "tag")
-                .foregroundColor(.secondary)
-            TextField("Search by tag prefix...", text: $appState.historyFilter.tagSearch)
-                .textFieldStyle(.roundedBorder)
-                .onChange(of: appState.historyFilter.tagSearch) { _, _ in
-                    appState.refreshHistory()
-                }
-            if !appState.historyFilter.tagSearch.isEmpty {
-                Button(action: {
-                    appState.historyFilter.tagSearch = ""
-                    appState.refreshHistory()
-                }) {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundColor(.secondary)
-                }
-                .buttonStyle(.plain)
-            }
-        }
-    }
-
     var filters: some View {
         VStack(spacing: 8) {
-            dateFilter
-            tagFilter
+            DateFilterView(
+                filter: $appState.historyFilter,
+                onFilterChange: { appState.refreshHistory() },
+                onDateChange: { newValue in appState.updateHistoryFilterDates(newValue) }
+            )
+
+            TagSearchView(
+                searchText: $appState.historyFilter.tagSearch,
+                onSearchChange: { appState.refreshHistory() }
+            )
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal)
