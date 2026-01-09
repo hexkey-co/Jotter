@@ -30,81 +30,38 @@ struct HistoryView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
     
-    var filters: some View {
-        VStack(spacing: 8) {
-            DateFilterView(
-                filter: $appState.historyFilter,
-                onFilterChange: { appState.refreshHistory() },
-                onDateChange: { newValue in appState.updateHistoryFilterDates(newValue) }
-            )
-
-            TagSearchView(
-                searchText: $appState.historyFilter.tagSearch,
-                onSearchChange: { appState.refreshHistory() }
-            )
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal)
-        .padding(.vertical, 8)
-        .background(Color(NSColor.controlBackgroundColor))
-    }
-    
     var body: some View {
         VStack(spacing: 0) {
-            self.filters
-
-            Divider()
-
             // History list
             if appState.noteHistory.isEmpty {
                 self.empty
             } else {
-                VStack(spacing: 0) {
-                    List(appState.noteHistory) { note in
-                        EntryView(entry: note, appState: appState)
-                            .padding(.horizontal, 2)
-                            .padding(.vertical, 4)
-                            .listRowSeparator(.visible)
-                            // sarunw to the save again
-                            // https://sarunw.com/posts/swiftui-list-row-separator-insets/
-                            .alignmentGuide(.listRowSeparatorLeading) { _ in
-                                return -8
-                            }
-                    }
-                    .listStyle(.plain)
-                
-
-                    // Pagination controls
-                    if appState.pagination.totalPages > 1 {
-                        Divider()
-                        HStack {
-                            Button(action: {
-                                if appState.pagination.currentPage > 0 {
-                                    appState.pagination.currentPage -= 1
-                                    appState.observeHistory()
-                                }
-                            }) {
-                                Image(systemName: "chevron.left")
-                            }
-                            .disabled(appState.pagination.currentPage == 0)
-
-                            Text("Page \(appState.pagination.currentPage + 1) of \(appState.pagination.totalPages)")
-                                .font(.caption)
-
-                            Button(action: {
-                                if appState.pagination.currentPage < appState.pagination.totalPages - 1 {
-                                    appState.pagination.currentPage += 1
-                                    appState.observeHistory()
-                                }
-                            }) {
-                                Image(systemName: "chevron.right")
-                            }
-                            .disabled(appState.pagination.currentPage >= appState.pagination.totalPages - 1)
+                List(appState.noteHistory) { note in
+                    EntryView(entry: note, appState: appState)
+                        .padding(.horizontal, 2)
+                        .padding(.vertical, 4)
+                        .listRowSeparator(.visible)
+                        // sarunw to the save again
+                        // https://sarunw.com/posts/swiftui-list-row-separator-insets/
+                        .alignmentGuide(.listRowSeparatorLeading) { _ in
+                            return -8
                         }
-                        .padding(8)
-                    }
                 }
+                .listStyle(.plain)
             }
+
+            // Unified controls at bottom
+            Divider()
+            HistoryControlsView(
+                filter: $appState.historyFilter,
+                pagination: appState.pagination,
+                onFilterChange: { appState.refreshHistory() },
+                onDateChange: { newValue in appState.updateHistoryFilterDates(newValue) },
+                onPageChange: { newPage in
+                    appState.pagination.currentPage = newPage
+                    appState.observeHistory()
+                }
+            )
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

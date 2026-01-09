@@ -14,7 +14,7 @@ struct DateFilterView: View {
     var onDateChange: (HistoryFilterType) -> Void
 
     var body: some View {
-        HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: 8) {
             Picker("Filter:", selection: $filter.type) {
                 ForEach(HistoryFilterType.allCases, id: \.self) { filterType in
                     Text(filterType.rawValue).tag(filterType)
@@ -26,23 +26,19 @@ struct DateFilterView: View {
                 onFilterChange()
             }
 
-            DatePicker("From:", selection: $filter.fromDate, displayedComponents: [.date, .hourAndMinute])
-                .fixedSize()
-                .onChange(of: filter.fromDate) { _, _ in
-                    if filter.type != .custom {
-                        filter.type = .custom
+            if filter.type == .custom {
+                DatePicker("From:", selection: $filter.fromDate, displayedComponents: [.date, .hourAndMinute])
+                    .fixedSize()
+                    .onChange(of: filter.fromDate) { _, _ in
+                        onFilterChange()
                     }
-                    onFilterChange()
-                }
 
-            DatePicker("To:", selection: $filter.toDate, displayedComponents: [.date, .hourAndMinute])
-                .fixedSize()
-                .onChange(of: filter.toDate) { _, _ in
-                    if filter.type != .custom {
-                        filter.type = .custom
+                DatePicker("To:", selection: $filter.toDate, displayedComponents: [.date, .hourAndMinute])
+                    .fixedSize()
+                    .onChange(of: filter.toDate) { _, _ in
+                        onFilterChange()
                     }
-                    onFilterChange()
-                }
+            }
         }
     }
 }

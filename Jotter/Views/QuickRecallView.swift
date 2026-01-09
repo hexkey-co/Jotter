@@ -62,6 +62,7 @@ struct QuickRecallView: View {
                         }
                     }
                 }
+                .scrollIndicators(.never)
             }
         }
         .padding(8)

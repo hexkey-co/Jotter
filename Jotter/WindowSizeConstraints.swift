@@ -31,8 +31,8 @@ struct WindowSizeConstraints {
 
     // MARK: - Predefined Constraints
 
-    static let note = WindowSizeConstraints(minWidth: 400, minHeight: 200, maxWidth: 600, maxHeight: 800)
-    static let history = WindowSizeConstraints(minWidth: 400, minHeight: 400, maxWidth: 600, maxHeight: 800)
-    static let quickRecall = WindowSizeConstraints(minWidth: 400, minHeight: 200, maxWidth: 600, maxHeight: 800)
+    static let note = WindowSizeConstraints(minWidth: 300, minHeight: 100, maxWidth: 1000, maxHeight: 800)
+    static let history = WindowSizeConstraints(minWidth: 200, minHeight: 400, maxWidth: 1000, maxHeight: 800)
+    static let quickRecall = WindowSizeConstraints(minWidth: 200, minHeight: 200, maxWidth: 1000, maxHeight: 800)
     static let settings = WindowSizeConstraints(minWidth: 500, minHeight: 100, maxWidth: 800, maxHeight: 1200)
 }

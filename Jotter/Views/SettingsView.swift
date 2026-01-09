@@ -19,6 +19,12 @@ struct SettingsView: View {
     @State private var exportFilterType: HistoryFilterType = .allTime
     @State private var customFromDate: Date = Calendar.current.date(byAdding: .day, value: -7, to: Date()) ?? Date()
     @State private var customToDate: Date = Date()
+    @State private var quickRecallLimitText: String = ""
+
+    private var isQuickRecallLimitValid: Bool {
+        guard let value = Int(quickRecallLimitText) else { return false }
+        return (3...50).contains(value)
+    }
 
     private var exportInterval: ExportTimeInterval {
         switch exportFilterType {
@@ -96,6 +102,11 @@ struct SettingsView: View {
                         Spacer()
                         KeyboardShortcuts.Recorder(for: .showNotes)
                     }
+                    HStack {
+                        Text("Quick Recall")
+                        Spacer()
+                        KeyboardShortcuts.Recorder(for: .quickRecall)
+                    }
                 }
 
                 Divider()
@@ -103,17 +114,29 @@ struct SettingsView: View {
                 VStack(alignment: .leading) {
                     Text("Quick Recall").font(.headline)
                     HStack {
-                        Text("Shortcut")
-                        Spacer()
-                        KeyboardShortcuts.Recorder(for: .quickRecall)
-                    }
-                    HStack {
                         Text("Number of notes")
                         Spacer()
-                        Stepper("\(appState.quickRecallLimit)", value: $appState.quickRecallLimit, in: 3...50)
-                            .fixedSize()
+                        TextField("", text: $quickRecallLimitText)
+                            .textFieldStyle(.roundedBorder)
+                            .frame(width: 60)
+                            .multilineTextAlignment(.trailing)
+                            .foregroundColor(isQuickRecallLimitValid || quickRecallLimitText.isEmpty ? .primary : .red)
+                            .onAppear {
+                                quickRecallLimitText = "\(appState.quickRecallLimit)"
+                            }
+                            .onChange(of: quickRecallLimitText) { _, newValue in
+                                if let value = Int(newValue), (3...50).contains(value) {
+                                    appState.quickRecallLimit = value
+                                }
+                            }
+                            .onChange(of: appState.quickRecallLimit) { _, newValue in
+                                // Sync text field when value changes externally
+                                if quickRecallLimitText != "\(newValue)" {
+                                    quickRecallLimitText = "\(newValue)"
+                                }
+                            }
                     }
-                    Text("Shows the last few notes in a quick popup window")
+                    Text("Shows the last few notes in a quick popup window (3-50)")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
