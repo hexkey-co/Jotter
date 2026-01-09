@@ -51,16 +51,9 @@ class AppState: ObservableObject {
     @Published var noteHistory: [Entry] = .init()
     @Published var lastError: AppError?
 
-    // History filtering
-    @Published var historyFilterType: HistoryFilterType = .allTime
-    @Published var historyFilterFromDate: Date = Calendar.current.date(byAdding: .day, value: -7, to: Date()) ?? Date()
-    @Published var historyFilterToDate: Date = Date()
-    @Published var historyTagSearch: String = ""
-
-    // Pagination
-    @Published var currentPage: Int = 0
-    @Published var totalPages: Int = 0
-    let pageSize: Int = Pagination.historyPageSize
+    // History filtering and pagination
+    @Published var historyFilter: HistoryFilter = .default
+    @Published var pagination: PaginationState = .default
 
     // Quick Recall
     @Published var quickRecallNotes: [Entry] = []
@@ -473,73 +466,67 @@ class AppState: ObservableObject {
         }
     }
 
-    private var currentFilterDateRange: (from: Date, to: Date)? {
-        historyFilterType.dateRange(from: historyFilterFromDate, to: historyFilterToDate)
-    }
-
     func updateHistoryFilterDates(_ filterType: HistoryFilterType) {
-        guard let range = filterType.dateRange(from: historyFilterFromDate, to: historyFilterToDate) else {
-            historyFilterFromDate = Date.distantPast
-            historyFilterToDate = Date.distantFuture
+        guard let range = filterType.dateRange(from: historyFilter.fromDate, to: historyFilter.toDate) else {
+            historyFilter.fromDate = Date.distantPast
+            historyFilter.toDate = Date.distantFuture
             return
         }
-        historyFilterFromDate = range.from
-        historyFilterToDate = range.to
+        historyFilter.fromDate = range.from
+        historyFilter.toDate = range.to
     }
 
     private func updateTotalPages() {
         // Capture filter state to avoid reading @Published properties on background thread
-        let filterType = historyFilterType
-        let filterFromDate = historyFilterFromDate
-        let filterToDate = historyFilterToDate
-        let range = currentFilterDateRange
+        let filter = historyFilter
+        let pageSize = pagination.pageSize
 
         // Run database query on background queue
         Task.detached { [weak self] in
             guard let self = self else { return }
 
             do {
-                let count = try self.dbQueue.read { db in
+                let count = try await self.dbQueue.read { db in
                     var query = Entry.all()
-                    if let range = range {
+                    if let range = filter.dateRange {
                         query = query.filter(Column("date") >= range.from && Column("date") <= range.to)
-                    } else if filterType != .allTime {
+                    } else if filter.type != .allTime {
                         // Use custom date range when not "All Time"
-                        query = query.filter(Column("date") >= filterFromDate && Column("date") <= filterToDate)
+                        query = query.filter(Column("date") >= filter.fromDate && Column("date") <= filter.toDate)
                     }
                     return try query.fetchCount(db)
                 }
 
                 // Update @Published property on main thread
                 await MainActor.run {
-                    self.totalPages = max(1, (count + self.pageSize - 1) / self.pageSize)
+                    self.pagination.totalPages = max(1, (count + pageSize - 1) / pageSize)
                 }
             } catch {
                 logger.error("Failed to update total pages: \(error.localizedDescription, privacy: .private)")
                 await MainActor.run {
-                    self.totalPages = 1
+                    self.pagination.totalPages = 1
                 }
             }
         }
     }
 
     // Observes the history database table and updates the published noteHistory array.
-    // The observation closure captures filter state (@Published properties) which triggers
-    // re-execution when filters change. This pattern allows reactive filtering without
-    // manual subscription management, but may cause over-triggering if multiple filters
-    // change simultaneously.
+    // Filter values are captured at observation creation time to prevent re-observation
+    // when filter properties change. Call refreshHistory() to recreate observation with new filters.
     func observeHistory() {
         // Cancel previous observation to prevent memory leak and duplicate updates
         cancellableHistoryObservation?.cancel()
 
-        let observation = ValueObservation.tracking { [weak self] db -> [Entry] in
-            guard let self = self else { return [] }
+        // Capture filter and pagination state to avoid accessing @Published properties in tracking closure
+        let filter = historyFilter
+        let paginationState = pagination
 
+        let observation = ValueObservation.tracking { db -> [Entry] in
             var query = Entry.order(Column("date").desc)
 
             // Apply tag filter if specified
-            if !self.historyTagSearch.isEmpty {
-                let searchTag = self.historyTagSearch.trimmingCharacters(in: .whitespaces)
+            if !filter.tagSearch.isEmpty {
+                let searchTag = filter.tagSearch.trimmingCharacters(in: .whitespaces)
                     .replacingOccurrences(of: "#", with: "") // Remove # if user includes it
 
                 // Join with tag tables to filter by tag name (case-insensitive prefix match)
@@ -552,16 +539,16 @@ class AppState: ObservableObject {
             }
 
             // Apply date filter
-            if let range = self.currentFilterDateRange {
+            if let range = filter.dateRange {
                 query = query.filter(Column("date") >= range.from && Column("date") <= range.to)
-            } else if self.historyFilterType != .allTime {
+            } else if filter.type != .allTime {
                 // Use custom date range when not "All Time"
-                query = query.filter(Column("date") >= self.historyFilterFromDate && Column("date") <= self.historyFilterToDate)
+                query = query.filter(Column("date") >= filter.fromDate && Column("date") <= filter.toDate)
             }
 
             // Apply pagination
-            let offset = self.currentPage * self.pageSize
-            query = query.limit(self.pageSize, offset: offset)
+            let offset = paginationState.currentPage * paginationState.pageSize
+            query = query.limit(paginationState.pageSize, offset: offset)
 
             return try query.fetchAll(db)
         }
@@ -586,7 +573,7 @@ class AppState: ObservableObject {
             try? await Task.sleep(nanoseconds: UInt64(UITiming.historyRefreshDebounce * 1_000_000_000))
 
             if !Task.isCancelled {
-                self?.currentPage = 0
+                self?.pagination.reset()
                 self?.observeHistory()
             }
         }
@@ -632,7 +619,7 @@ class AppState: ObservableObject {
             guard let self = self else { return }
 
             do {
-                let entries = try self.dbQueue.read { db -> [Entry] in
+                let entries = try await self.dbQueue.read { db -> [Entry] in
                     try Entry.order(Column("date").desc)
                         .limit(self.quickRecallLimit)
                         .fetchAll(db)
