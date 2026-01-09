@@ -47,8 +47,10 @@ struct Entry:
 
         // Decode UUID with strict validation
         if let uuidString = try? container.decode(String.self, forKey: .id) {
+            logger.debug("Decoded UUID string: '\(uuidString, privacy: .public)' (length: \(uuidString.count))")
             guard let uuid = UUID(uuidString: uuidString) else {
-                logger.error("Corrupted UUID string in database: '\(uuidString, privacy: .private)'")
+                logger.error("Corrupted UUID string in database: '\(uuidString, privacy: .public)'")
+                logger.error("UUID string bytes: \(Array(uuidString.utf8), privacy: .public)")
                 throw DecodingError.dataCorruptedError(
                     forKey: .id,
                     in: container,

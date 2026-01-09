@@ -99,7 +99,10 @@ class AppState: ObservableObject {
         }
 
         let dbURL = appSupportURL.appendingPathComponent(NOTES_DB_NAME)
-        logger.info("Database location: \(dbURL.path, privacy: .private)")
+        logger.info("Database location: \(dbURL.path, privacy: .public)")
+        print("=== JOTTER DATABASE LOCATION ===")
+        print(dbURL.path)
+        print("================================")
 
         do {
             self.dbQueue = try DatabaseQueue(path: dbURL.path)
@@ -297,6 +300,24 @@ class AppState: ObservableObject {
             logger.info("Tag cleanup completed, entries preserved: \(entryCountAfter), tags: \(tagCountBefore) → \(tagCountAfter)")
         }
 
+        migrator.registerMigration("normalizeUUIDsToText") { db in
+            let entryCountBefore = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM entry") ?? 0
+            logger.info("Starting UUID normalization migration with \(entryCountBefore) entries")
+            logger.info("Note: Tag tables will be dropped and recreated from notes")
+
+            try self.normalizeUUIDsToText(db)
+
+            let entryCountAfter = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM entry") ?? 0
+
+            guard entryCountBefore == entryCountAfter else {
+                let error = "CRITICAL: Entry count changed during UUID normalization! Before: \(entryCountBefore), After: \(entryCountAfter)"
+                logger.fault("\(error)")
+                throw AppError.saveFailed(error)
+            }
+
+            logger.info("UUID normalization completed successfully: \(entryCountAfter) entries preserved, tags re-indexed")
+        }
+
         do {
             try migrator.migrate(dbQueue)
             logger.info("Database migrations completed successfully")
@@ -353,6 +374,131 @@ class AppState: ObservableObject {
         try db.create(index: "idx_entryTag_tagId", on: "entryTag", columns: ["tagId"], ifNotExists: true)
 
         logger.info("Migration to schema version 2 complete")
+    }
+
+    // Version 4: Normalize all UUIDs to TEXT format (convert any BLOB UUIDs from early versions)
+    // Simplification: Drop tag tables and re-index from notes after UUID conversion
+    private func normalizeUUIDsToText(_ db: Database) throws {
+        logger.info("Normalizing UUIDs from BLOB to TEXT format")
+
+        // Check if migration is needed
+        let idType = try String.fetchOne(db, sql: """
+            SELECT type FROM pragma_table_info('entry') WHERE name = 'id'
+            """)
+
+        logger.info("Current id column type: \(idType ?? "unknown")")
+
+        let blobCount = try Int.fetchOne(db, sql: """
+            SELECT COUNT(*) FROM entry WHERE typeof(id) = 'blob'
+            """) ?? 0
+
+        logger.info("Found \(blobCount) entries with BLOB UUIDs")
+
+        if blobCount == 0 && idType == "text" {
+            logger.info("All UUIDs are already TEXT format, skipping migration")
+            return
+        }
+
+        // Step 1: Drop tag tables (we'll recreate them from notes)
+        logger.info("Dropping tag tables (will be recreated from notes)")
+        try db.drop(table: "entryTag")
+        try db.drop(table: "tag")
+
+        // Step 2: Create new entry table with TEXT id column
+        logger.info("Creating entry_new table with TEXT id column")
+        try db.create(table: "entry_new") { table in
+            table.column("id", .text).primaryKey()
+            table.column("date", .datetime).notNull()
+            table.column("note", .text).notNull()
+        }
+
+        // Step 3: Copy entries, converting BLOB UUIDs to TEXT
+        logger.info("Copying entries and converting UUIDs")
+        try db.execute(sql: """
+            INSERT INTO entry_new (id, date, note)
+            SELECT
+                CASE
+                    WHEN typeof(id) = 'blob' THEN upper(
+                        hex(substr(id, 1, 4)) || '-' ||
+                        hex(substr(id, 5, 2)) || '-' ||
+                        hex(substr(id, 7, 2)) || '-' ||
+                        hex(substr(id, 9, 2)) || '-' ||
+                        hex(substr(id, 11, 6))
+                    )
+                    ELSE id
+                END as id,
+                date,
+                note
+            FROM entry
+            ORDER BY date
+            """)
+
+        // Verify UUID conversion
+        let invalidUUIDCount = try Int.fetchOne(db, sql: """
+            SELECT COUNT(*) FROM entry_new WHERE length(id) != 36
+            """) ?? 0
+
+        if invalidUUIDCount > 0 {
+            logger.error("Found \(invalidUUIDCount) entries with invalid UUID length after conversion")
+            throw AppError.saveFailed("UUID conversion produced \(invalidUUIDCount) invalid UUIDs")
+        }
+
+        logger.info("All UUIDs converted successfully (length validation passed)")
+
+        // Step 4: Replace old entry table
+        logger.info("Replacing old entry table")
+        try db.drop(table: "entry")
+        try db.rename(table: "entry_new", to: "entry")
+
+        // Step 5: Recreate tag tables
+        logger.info("Recreating tag tables")
+        try db.create(table: "tag") { table in
+            table.autoIncrementedPrimaryKey("id")
+            table.column("name", .text).notNull().unique()
+        }
+
+        try db.create(table: "entryTag") { table in
+            table.column("entryId", .text)
+                .notNull()
+                .references("entry", column: "id", onDelete: .cascade)
+            table.column("tagId", .integer)
+                .notNull()
+                .references("tag", column: "id", onDelete: .cascade)
+            table.primaryKey(["entryId", "tagId"])
+        }
+
+        try db.create(index: "idx_entryTag_entryId", on: "entryTag", columns: ["entryId"])
+        try db.create(index: "idx_entryTag_tagId", on: "entryTag", columns: ["tagId"])
+
+        // Step 6: Re-index all tags from notes
+        logger.info("Re-indexing tags from all notes")
+        let entries = try Entry.fetchAll(db)
+        var tagCount = 0
+        var associationCount = 0
+
+        for entry in entries {
+            let tagNames = Tag.extractTags(from: entry.note)
+            for tagName in tagNames {
+                // Get or create tag
+                let tag: Tag
+                if let existingTag = try Tag.filter(Column("name") == tagName).fetchOne(db) {
+                    tag = existingTag
+                } else {
+                    let newTag = Tag(id: nil, name: tagName)
+                    try newTag.insert(db)
+                    tag = try Tag.filter(Column("name") == tagName).fetchOne(db)!
+                    tagCount += 1
+                }
+
+                // Create entry-tag association
+                guard let tagId = tag.id else { continue }
+                let entryTag = EntryTag(entryId: entry.id.uuidString, tagId: tagId)
+                try entryTag.insert(db)
+                associationCount += 1
+            }
+        }
+
+        logger.info("UUID normalization complete: created \(tagCount) tags and \(associationCount) associations")
     }
 
     // Version 3: Clean up trailing non-alphanumeric characters from existing tags
@@ -412,7 +558,7 @@ class AppState: ObservableObject {
     }
 
     func deleteEntry(_ entry: Entry) throws {
-        try dbQueue.write { db in
+        _ = try dbQueue.write { db in
             try entry.delete(db)
         }
         logger.debug("Entry deleted successfully: \(entry.id.uuidString, privacy: .private)")
@@ -467,11 +613,15 @@ class AppState: ObservableObject {
     }
 
     func updateHistoryFilterDates(_ filterType: HistoryFilterType) {
+        logger.debug("[updateHistoryFilterDates] Called with filterType: \(filterType.rawValue, privacy: .public)")
+
         guard let range = filterType.dateRange(from: historyFilter.fromDate, to: historyFilter.toDate) else {
+            logger.debug("[updateHistoryFilterDates] No date range (All Time), setting to distantPast/distantFuture")
             historyFilter.fromDate = Date.distantPast
             historyFilter.toDate = Date.distantFuture
             return
         }
+        logger.debug("[updateHistoryFilterDates] Setting dates: from=\(range.from, privacy: .public), to=\(range.to, privacy: .public)")
         historyFilter.fromDate = range.from
         historyFilter.toDate = range.to
     }
@@ -481,6 +631,11 @@ class AppState: ObservableObject {
         let filter = historyFilter
         let pageSize = pagination.pageSize
 
+        // Capture filter type and stored dates (don't recalculate via dateRange)
+        let filterType = filter.type
+        let fromDate = filter.fromDate
+        let toDate = filter.toDate
+
         // Run database query on background queue
         Task.detached { [weak self] in
             guard let self = self else { return }
@@ -488,11 +643,8 @@ class AppState: ObservableObject {
             do {
                 let count = try await self.dbQueue.read { db in
                     var query = Entry.all()
-                    if let range = filter.dateRange {
-                        query = query.filter(Column("date") >= range.from && Column("date") <= range.to)
-                    } else if filter.type != .allTime {
-                        // Use custom date range when not "All Time"
-                        query = query.filter(Column("date") >= filter.fromDate && Column("date") <= filter.toDate)
+                    if filterType != .allTime {
+                        query = query.filter(Column("date") >= fromDate && Column("date") <= toDate)
                     }
                     return try query.fetchCount(db)
                 }
@@ -521,12 +673,59 @@ class AppState: ObservableObject {
         let filter = historyFilter
         let paginationState = pagination
 
+        // Capture ALL filter values consistently (don't mix struct access and extracted values)
+        let filterType = filter.type
+        let fromDate = filter.fromDate
+        let toDate = filter.toDate
+        let tagSearch = filter.tagSearch
+        let currentPage = paginationState.currentPage
+        let pageSize = paginationState.pageSize
+
+        logger.debug("[observeHistory] Creating observation with:")
+        logger.debug("  filterType: \(filterType.rawValue, privacy: .public)")
+        logger.debug("  fromDate: \(fromDate, privacy: .public)")
+        logger.debug("  toDate: \(toDate, privacy: .public)")
+        logger.debug("  tagSearch: '\(tagSearch, privacy: .public)'")
+        logger.debug("  currentPage: \(currentPage), pageSize: \(pageSize)")
+
+        // Immediately query and update noteHistory to ensure view updates even if observation doesn't fire
+        logger.debug("[observeHistory] Performing immediate query to ensure view update")
+        do {
+            let immediateResults = try dbQueue.read { db -> [Entry] in
+                var query = Entry.order(Column("date").desc)
+
+                if !tagSearch.isEmpty {
+                    let searchTag = tagSearch.trimmingCharacters(in: .whitespaces)
+                        .replacingOccurrences(of: "#", with: "")
+                    let tagAlias = TableAlias()
+                    query = query
+                        .joining(required: Entry.tags
+                            .aliased(tagAlias)
+                            .filter(sql: "LOWER(name) LIKE LOWER(?) || '%'", arguments: [searchTag]))
+                }
+
+                if filterType != .allTime {
+                    query = query.filter(Column("date") >= fromDate && Column("date") <= toDate)
+                }
+
+                let offset = currentPage * pageSize
+                query = query.limit(pageSize, offset: offset)
+
+                return try query.fetchAll(db)
+            }
+            logger.debug("[observeHistory] Immediate query returned \(immediateResults.count) entries, updating noteHistory")
+            self.noteHistory = immediateResults
+            self.updateTotalPages()
+        } catch {
+            logger.error("[observeHistory] Immediate query failed: \(error.localizedDescription, privacy: .private)")
+        }
+
         let observation = ValueObservation.tracking { db -> [Entry] in
             var query = Entry.order(Column("date").desc)
 
             // Apply tag filter if specified
-            if !filter.tagSearch.isEmpty {
-                let searchTag = filter.tagSearch.trimmingCharacters(in: .whitespaces)
+            if !tagSearch.isEmpty {
+                let searchTag = tagSearch.trimmingCharacters(in: .whitespaces)
                     .replacingOccurrences(of: "#", with: "") // Remove # if user includes it
 
                 // Join with tag tables to filter by tag name (case-insensitive prefix match)
@@ -538,19 +737,18 @@ class AppState: ObservableObject {
                         .filter(sql: "LOWER(name) LIKE LOWER(?) || '%'", arguments: [searchTag]))
             }
 
-            // Apply date filter
-            if let range = filter.dateRange {
-                query = query.filter(Column("date") >= range.from && Column("date") <= range.to)
-            } else if filter.type != .allTime {
-                // Use custom date range when not "All Time"
-                query = query.filter(Column("date") >= filter.fromDate && Column("date") <= filter.toDate)
+            // Apply date filter using stored dates (not recalculated)
+            if filterType != .allTime {
+                query = query.filter(Column("date") >= fromDate && Column("date") <= toDate)
             }
 
             // Apply pagination
-            let offset = paginationState.currentPage * paginationState.pageSize
-            query = query.limit(paginationState.pageSize, offset: offset)
+            let offset = currentPage * pageSize
+            query = query.limit(pageSize, offset: offset)
 
-            return try query.fetchAll(db)
+            let results = try query.fetchAll(db)
+            logger.debug("[observeHistory] Query returned \(results.count) entries")
+            return results
         }
         cancellableHistoryObservation = observation.start(
             in: dbQueue,
@@ -558,23 +756,33 @@ class AppState: ObservableObject {
                 logger.error("Failed to observe history: \(error.localizedDescription, privacy: .private)")
             },
             onChange: { [weak self] noteHistory in
+                logger.debug("[observeHistory] onChange fired with \(noteHistory.count) entries")
                 self?.noteHistory = noteHistory
+                logger.debug("[observeHistory] Updated noteHistory property")
                 self?.updateTotalPages()
             }
         )
+        logger.debug("[observeHistory] Observation started")
     }
 
     func refreshHistory() {
+        let currentFilter = historyFilter.type
+        logger.debug("[refreshHistory] Called with filter: \(currentFilter.rawValue, privacy: .public)")
+
         // Cancel any pending refresh
         refreshTask?.cancel()
 
         // Debounce refresh to avoid excessive observation recreation
         refreshTask = Task { @MainActor [weak self] in
+            logger.debug("[refreshHistory] Task started, sleeping for \(UITiming.historyRefreshDebounce)s")
             try? await Task.sleep(nanoseconds: UInt64(UITiming.historyRefreshDebounce * 1_000_000_000))
 
             if !Task.isCancelled {
+                logger.debug("[refreshHistory] Task not cancelled, resetting pagination and observing")
                 self?.pagination.reset()
                 self?.observeHistory()
+            } else {
+                logger.debug("[refreshHistory] Task was cancelled")
             }
         }
     }
