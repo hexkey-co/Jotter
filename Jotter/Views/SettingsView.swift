@@ -107,6 +107,11 @@ struct SettingsView: View {
                         Spacer()
                         KeyboardShortcuts.Recorder(for: .quickRecall)
                     }
+                    HStack {
+                        Text("History")
+                        Spacer()
+                        KeyboardShortcuts.Recorder(for: .showHistory)
+                    }
                 }
 
                 Divider()

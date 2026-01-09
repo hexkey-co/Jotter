@@ -60,6 +60,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         KeyboardShortcuts.onKeyDown(for: .quickRecall) { [self] in
             self.windowManager.showQuickRecallWindow()
         }
+
+        KeyboardShortcuts.onKeyDown(for: .showHistory) { [self] in
+            self.windowManager.showHistoryWindow()
+        }
     }
 
     func applicationWillTerminate(_ aNotification: Notification) {
