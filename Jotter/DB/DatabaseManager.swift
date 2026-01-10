@@ -31,6 +31,9 @@ final class DatabaseManager {
     /// The GRDB database queue for executing queries.
     let dbQueue: DatabaseQueue
 
+    /// The URL of the database file
+    let databaseURL: URL
+
     /// Initializes the database manager and creates the database queue.
     ///
     /// This initializer:
@@ -67,6 +70,7 @@ final class DatabaseManager {
         }
         #endif
 
+        self.databaseURL = dbURL
         dbQueue = try DatabaseQueue(path: dbURL.path)
         logger.info("DatabaseManager initialization complete")
     }

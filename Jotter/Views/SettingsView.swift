@@ -179,6 +179,21 @@ struct SettingsView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
+
+                Divider()
+
+                VStack(alignment: .leading) {
+                    Text("Advanced").font(.headline)
+
+                    Button("Export Database") {
+                        appState.exportDatabase()
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                    Text("Export the raw SQLite database file for backup or external use")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
         }
         .padding(EdgeInsets.init(top: 12.0, leading: 16.0, bottom: 16.0, trailing: 16.0))
     }

@@ -275,6 +275,40 @@ class AppState: ObservableObject {
         }
     }
 
+    /// Exports the SQLite database file to a user-selected location
+    ///
+    /// Presents a save panel to let the user choose where to save the database file.
+    /// The database is copied to the selected location, preserving the original.
+    func exportDatabase() {
+        let savePanel = NSSavePanel()
+        savePanel.allowedContentTypes = [.database]
+        savePanel.nameFieldStringValue = "jotter-backup.sqlite"
+        savePanel.message = "Export SQLite database"
+
+        savePanel.begin { [weak self] response in
+            guard response == .OK, let url = savePanel.url, let self = self else { return }
+
+            Task.detached {
+                do {
+                    let sourceURL = self.dbManager.databaseURL
+                    try FileManager.default.copyItem(at: sourceURL, to: url)
+                    logger.debug("Database export successful to \(url.path, privacy: .private)")
+                } catch {
+                    logger.error("Failed to export database: \(error.localizedDescription, privacy: .private)")
+                    await MainActor.run {
+                        self.lastError = .exportFailed(error.localizedDescription)
+                        let alert = NSAlert()
+                        alert.messageText = "Database Export Failed"
+                        alert.informativeText = error.localizedDescription
+                        alert.alertStyle = .warning
+                        alert.addButton(withTitle: "OK")
+                        alert.runModal()
+                    }
+                }
+            }
+        }
+    }
+
     private static func showFatalError(_ title: String, message: String, suggestions: [String] = []) -> Never {
         logger.error("\(title, privacy: .public): \(message, privacy: .private)")
 
