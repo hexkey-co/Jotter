@@ -42,8 +42,7 @@ enum Queries {
                     tag = existingTag
                 } else {
                     let newTag = Tag(id: nil, name: tagName)
-                    try newTag.insert(db)
-                    tag = newTag
+                    tag = try newTag.inserted(db)
                 }
 
                 guard let tagId = tag.id else {

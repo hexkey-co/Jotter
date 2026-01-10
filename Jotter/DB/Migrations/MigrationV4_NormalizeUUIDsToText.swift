@@ -99,11 +99,10 @@ enum MigrationV4_NormalizeUUIDsToText {
                     tag = existingTag
                 } else {
                     let newTag = Tag(id: nil, name: tagName)
-                    try newTag.insert(db)
-                    tag = newTag
+                    tag = try newTag.inserted(db)
                     tagCount += 1
                 }
-                
+
                 guard let tagId = tag.id else { continue }
                 // Always use uppercase UUIDs for consistency
                 let entryTag = EntryTag(entryId: entry.id.uuidString.uppercased(), tagId: tagId)
