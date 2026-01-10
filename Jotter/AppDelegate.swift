@@ -36,6 +36,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: - App Lifecycle
 
     func applicationDidFinishLaunching(_ aNotification: Notification) {
+        setupMainMenu()
         statusItem = setupStatusItem()
 
         windowManager = WindowManager(
@@ -82,6 +83,32 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     // MARK: - Other methods
+
+    /// Sets up the main menu bar with standard editing commands
+    ///
+    /// Creates an Edit menu with standard macOS editing shortcuts (copy, paste, cut, select all, undo).
+    /// These menu items enable the corresponding keyboard shortcuts (Cmd+V, Cmd+C, etc.) to work
+    /// in text fields throughout the application, including the SwiftUI TextEditor in NoteWindow.
+    func setupMainMenu() {
+        let mainMenu = NSMenu()
+
+        // Edit menu
+        let editMenu = NSMenu(title: "Edit")
+        editMenu.addItem(NSMenuItem(title: "Undo", action: Selector(("undo:")), keyEquivalent: "z"))
+        editMenu.addItem(NSMenuItem(title: "Redo", action: Selector(("redo:")), keyEquivalent: "Z"))
+        editMenu.addItem(NSMenuItem.separator())
+        editMenu.addItem(NSMenuItem(title: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x"))
+        editMenu.addItem(NSMenuItem(title: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c"))
+        editMenu.addItem(NSMenuItem(title: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v"))
+        editMenu.addItem(NSMenuItem(title: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a"))
+
+        let editMenuItem = NSMenuItem()
+        editMenuItem.title = "Edit"
+        editMenuItem.submenu = editMenu
+        mainMenu.addItem(editMenuItem)
+
+        NSApp.mainMenu = mainMenu
+    }
 
     func setupLocalEventMonitor() -> Any? {
         return NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] (event: NSEvent) -> NSEvent? in
