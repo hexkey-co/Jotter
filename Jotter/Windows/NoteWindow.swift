@@ -41,9 +41,29 @@ class NoteWindow: FloatingNSWindow, NSWindowDelegate {
         self.delegate = self
     }
     
+    /// Handles keyboard shortcuts for the note window
+    /// - Parameter event: The keyboard event to process
+    /// - Returns: `true` if the event was handled, `false` otherwise
+    ///
+    /// This method intercepts keyboard events to:
+    /// 1. Allow standard text editing shortcuts (Cmd+V, Cmd+C, Cmd+X, Cmd+A, Cmd+Z) to pass through to the TextEditor
+    /// 2. Handle the custom Cmd+Return shortcut to save and close the window
+    ///
+    /// Standard text editing shortcuts must be explicitly allowed through because `performKeyEquivalent`
+    /// intercepts all keyboard events before they reach the SwiftUI TextEditor. Without this check,
+    /// copy, paste, cut, and other essential editing commands would not work.
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         let modifierFlags = event.modifierFlags.intersection(NSEvent.ModifierFlags.deviceIndependentFlagsMask)
-        // When `Cmd+Return` is pressed, save the state, turn off the window
+
+        // Allow standard text editing shortcuts to pass through to the TextEditor
+        if modifierFlags.contains(.command), let characters = event.characters {
+            let standardEditingCommands = ["v", "c", "x", "a", "z"]
+            if standardEditingCommands.contains(characters.lowercased()) {
+                return super.performKeyEquivalent(with: event)
+            }
+        }
+
+        // When `Cmd+Return` is pressed, save the state and close the window
         if modifierFlags.contains(.command) && event.characters == "\r" {
             appState.saveNoteContent()
             self.orderOut(nil)
@@ -51,6 +71,7 @@ class NoteWindow: FloatingNSWindow, NSWindowDelegate {
             // if this returns false, the droplet sound plays
             return true
         }
+
         return super.performKeyEquivalent(with: event)
     }
     
