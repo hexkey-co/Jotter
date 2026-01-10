@@ -74,4 +74,80 @@ final class TagTests: XCTestCase {
         let result = Tag.extractTags(from: "Working on #bug-123: fixed the issue! #done.")
         XCTAssertEqual(result, ["bug-123", "done"])
     }
+
+    // MARK: - cleanTrailingPunctuation Tests
+
+    func testCleanTrailingPunctuation_NoChange() {
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "hello"), "hello")
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "test123"), "test123")
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "my-tag"), "my-tag")
+    }
+
+    func testCleanTrailingPunctuation_SingleCharacter() {
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "idea:"), "idea")
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "bug!"), "bug")
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "what?"), "what")
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "done."), "done")
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "test,"), "test")
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "item;"), "item")
+    }
+
+    func testCleanTrailingPunctuation_MultiplePunctuation() {
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "punctuation..."), "punctuation")
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "tag:,;"), "tag")
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "another!?="), "another")
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "test---"), "test")
+    }
+
+    func testCleanTrailingPunctuation_EndsWithLetter() {
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "word"), "word")
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "ABC"), "ABC")
+    }
+
+    func testCleanTrailingPunctuation_EndsWithNumber() {
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "test123"), "test123")
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "bug-456:"), "bug-456")
+    }
+
+    func testCleanTrailingPunctuation_EndsWithEmoji() {
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "happy😊"), "happy😊")
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "fire🔥!"), "fire🔥")
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "party🎉!!!"), "party🎉")
+    }
+
+    func testCleanTrailingPunctuation_AllPunctuation() {
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "!!!"), "")
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "???"), "")
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "..."), "")
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: ":;,"), "")
+    }
+
+    func testCleanTrailingPunctuation_EmptyString() {
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: ""), "")
+    }
+
+    func testCleanTrailingPunctuation_PunctuationInMiddle() {
+        // Only trailing punctuation should be removed
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "hello-world:"), "hello-world")
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "test_case!"), "test_case")
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "my.tag.name."), "my.tag.name")
+    }
+
+    func testCleanTrailingPunctuation_PreservesInternalDashes() {
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "my-tag:"), "my-tag")
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "another-one!"), "another-one")
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "test_case?"), "test_case")
+    }
+
+    func testCleanTrailingPunctuation_MixedCase() {
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "CamelCase:"), "CamelCase")
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "UPPERCASE!"), "UPPERCASE")
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "lowercase?"), "lowercase")
+    }
+
+    func testCleanTrailingPunctuation_Unicode() {
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "café:"), "café")
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "naïve!"), "naïve")
+        XCTAssertEqual(Tag.cleanTrailingPunctuation(from: "日本語."), "日本語")
+    }
 }

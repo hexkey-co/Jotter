@@ -30,6 +30,35 @@ extension Tag {
         return try? NSRegularExpression(pattern: pattern)
     }()
 
+    /// Removes trailing non-alphanumeric characters from a string.
+    ///
+    /// This method trims characters from the end of the string until it ends with:
+    /// - A letter (isLetter)
+    /// - A number (isNumber)
+    /// - An emoji (via unicodeScalars.isEmoji check)
+    ///
+    /// Examples:
+    /// - `"hello"` → `"hello"` (unchanged)
+    /// - `"idea:"` → `"idea"`
+    /// - `"bug!"` → `"bug"`
+    /// - `"what?"` → `"what"`
+    /// - `"punctuation..."` → `"punctuation"`
+    ///
+    /// - Parameter string: The string to clean
+    /// - Returns: String with trailing punctuation removed, or empty if all characters were removed
+    static func cleanTrailingPunctuation(from string: String) -> String {
+        var cleaned = string
+        while !cleaned.isEmpty {
+            let lastChar = cleaned.last!
+            if lastChar.isLetter || lastChar.isNumber ||
+               lastChar.unicodeScalars.contains(where: { $0.properties.isEmoji }) {
+                break
+            }
+            cleaned.removeLast()
+        }
+        return cleaned
+    }
+
     /// Extracts hashtags from note content.
     ///
     /// A tag is defined as: `#` followed by non-whitespace characters.
@@ -55,19 +84,9 @@ extension Tag {
         return matches.compactMap { match in
             guard match.numberOfRanges > 1 else { return nil }
             let tagRange = match.range(at: 1)
-            var rawTag = nsString.substring(with: tagRange)
-
-            // Trim trailing characters until we end with alphanumeric or emoji
-            while !rawTag.isEmpty {
-                let lastChar = rawTag.last!
-                // Check if last character is alphanumeric or emoji
-                if lastChar.isLetter || lastChar.isNumber || lastChar.unicodeScalars.contains(where: { $0.properties.isEmoji }) {
-                    break
-                }
-                rawTag.removeLast()
-            }
-
-            return rawTag.isEmpty ? nil : rawTag
+            let rawTag = nsString.substring(with: tagRange)
+            let cleaned = cleanTrailingPunctuation(from: rawTag)
+            return cleaned.isEmpty ? nil : cleaned
         }
     }
 }
