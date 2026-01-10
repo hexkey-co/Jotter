@@ -20,6 +20,7 @@ struct SettingsView: View {
     @State private var customFromDate: Date = Calendar.current.date(byAdding: .day, value: -7, to: Date()) ?? Date()
     @State private var customToDate: Date = Date()
     @State private var quickRecallLimitText: String = ""
+    @State private var showResetConfirmation: Bool = false
 
     private var isQuickRecallLimitValid: Bool {
         guard let value = Int(quickRecallLimitText) else { return false }
@@ -193,9 +194,29 @@ struct SettingsView: View {
                     Text("Export the raw SQLite database file for backup or external use")
                         .font(.caption)
                         .foregroundStyle(.secondary)
+
+                    Divider()
+                        .padding(.vertical, 8)
+
+                    Button("Reset Settings") {
+                        showResetConfirmation = true
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                    Text("Reset font, keyboard shortcuts, and other settings to defaults")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
         }
         .padding(EdgeInsets.init(top: 12.0, leading: 16.0, bottom: 16.0, trailing: 16.0))
+        .alert("Reset Settings?", isPresented: $showResetConfirmation) {
+            Button("Cancel", role: .cancel) { }
+            Button("Reset", role: .destructive) {
+                appState.resetSettings()
+            }
+        } message: {
+            Text("This will reset font, keyboard shortcuts, and quick recall limit to their default values. This action cannot be undone.")
+        }
     }
 }
 

@@ -5,6 +5,7 @@ import UniformTypeIdentifiers
 import OSLog
 
 import GRDB
+import KeyboardShortcuts
 
 private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.jotter", category: "AppState")
 
@@ -307,6 +308,33 @@ class AppState: ObservableObject {
                 }
             }
         }
+    }
+
+    /// Resets all settings to their default values
+    ///
+    /// This includes:
+    /// - Font settings (name and size)
+    /// - Quick recall limit
+    /// - Keyboard shortcuts
+    ///
+    /// Note: This does not reset the "Open at Login" setting, which must be managed separately
+    /// through the Settings UI due to system service registration requirements.
+    func resetSettings() {
+        // Reset font to system default
+        let defaultFont = NSFont.systemFont(ofSize: FontSize.default)
+        fontName = defaultFont.fontName
+        fontSize = FontSize.default
+        _noteFont = defaultFont
+
+        // Reset quick recall limit
+        quickRecallLimit = 5
+
+        // Reset keyboard shortcuts to defaults
+        KeyboardShortcuts.reset(.showNotes)
+        KeyboardShortcuts.reset(.quickRecall)
+        KeyboardShortcuts.reset(.showHistory)
+
+        logger.info("Settings reset to defaults")
     }
 
     private static func showFatalError(_ title: String, message: String, suggestions: [String] = []) -> Never {
