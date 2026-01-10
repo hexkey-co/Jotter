@@ -35,10 +35,28 @@ The app supports database reset via the `RESET_DEBUG_DB` environment variable (s
 
 **AppState** (`AppState.swift`)
 - Central state manager using `@ObservableObject`
-- Manages GRDB database queue and all database operations
+- Delegates database operations to `DatabaseManager` and `Queries`
 - Handles note content, history, filtering, and pagination
 - Error handling via unified `AppError` type
 - Mock factories for testing: `mock()`, `largeMock()`, `emptyMock()`
+
+**DatabaseManager** (`DB/DatabaseManager.swift`)
+- Manages GRDB database queue lifecycle
+- Handles database file location and initialization
+- Implements debug-only database reset via `RESET_DEBUG_DB` environment variable
+- Creates application support directory structure
+
+**MigrationsManager** (`DB/MigrationsManager.swift`)
+- Orchestrates all database schema migrations
+- Automatic backup/restore on migration failure to prevent data loss
+- Registers individual migration modules from `DB/Migrations/`
+- Verifies migration integrity and safely rolls back on errors
+
+**Queries** (`DB/Queries.swift`)
+- Provides the database query interface used by AppState
+- All database read/write operations go through this module
+- Handles complex queries with filtering, pagination, and tag search
+- Methods include: `saveNote`, `deleteEntry`, `fetchHistory`, `historyObservation`, `fetchQuickRecallNotes`, `fetchAllEntries`, `fetchTotalPages`
 
 **WindowManager** (`Windows/WindowManager.swift`)
 - Manages three window types: note, history, and settings
@@ -79,7 +97,7 @@ All windows inherit from `FloatingNSWindow` which provides:
 ### Models
 
 **AppError** (`Models/AppError.swift`)
-- Unified error type: `.saveFailed(String)`, `.exportFailed(String)`
+- Unified error type: `.saveFailed(String)`, `.exportFailed(String)`, `.deleteFailed(String)`
 - Implements `LocalizedError` with recovery suggestions
 
 **HistoryFilterType** (`Models/HistoryFilterType.swift`)
@@ -127,3 +145,17 @@ Data-driven export menu using `ExportConfig` objects as `representedObject` on N
 
 ### Safe Window Display
 WindowManager uses a pattern to safely show windows, preserving position and handling key window state.
+
+### Database Migrations
+Each schema migration is in a separate file under `DB/Migrations/` for easy review:
+- `MigrationV1_CreateEntryTable.swift` - Initial schema with entry table
+- `MigrationV2_CreateTagTables.swift` - Adds tag and entryTag junction tables
+- `MigrationV3_CleanupTagPunctuation.swift` - Normalizes tag names by removing trailing punctuation
+- `MigrationV4_NormalizeUUIDsToText.swift` - Converts BLOB UUIDs to TEXT format and re-indexes tags
+
+All migrations follow safety principles:
+- Never delete user data
+- Automatic backup before migration
+- Automatic rollback on failure
+- Entry count validation before/after
+- Extensive logging for debugging

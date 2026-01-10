@@ -68,7 +68,8 @@ struct Entry:
 
     func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(id.uuidString, forKey: .id)
+        // Always store UUIDs as uppercase for consistency
+        try container.encode(id.uuidString.uppercased(), forKey: .id)
         try container.encode(note, forKey: .note)
         try container.encode(date, forKey: .date)
     }

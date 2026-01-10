@@ -17,8 +17,6 @@ struct EntryView: SwiftUI.View {
 
     @State private var lineIsHovered: Bool = false
     @State private var showCopiedFeedback = false
-    @State private var showDeleteError = false
-    @State private var deleteErrorMessage = ""
     @State private var feedbackTask: Task<Void, Never>?
 
     private static let dateFormatter: DateFormatter = {
@@ -26,16 +24,6 @@ struct EntryView: SwiftUI.View {
         formatter.dateFormat = "HH:mm @ yyyy-MM-dd"
         return formatter
     }()
-
-    private func deleteEntry() {
-        do {
-            try appState.deleteEntry(entry)
-        } catch {
-            logger.error("Failed to delete entry: \(error.localizedDescription, privacy: .private)")
-            deleteErrorMessage = error.localizedDescription
-            showDeleteError = true
-        }
-    }
 
     var body: some SwiftUI.View {
         HStack {
@@ -93,7 +81,7 @@ struct EntryView: SwiftUI.View {
             .animation(.easeInOut(duration: 0.3), value: showCopiedFeedback)
 
             Button {
-                deleteEntry()
+                appState.deleteEntry(entry)
             } label: {
                 Image(systemName: "trash")
             }
@@ -102,11 +90,6 @@ struct EntryView: SwiftUI.View {
         }
         .onHover { hovered in
             lineIsHovered = hovered
-        }
-        .alert("Delete Failed", isPresented: $showDeleteError) {
-            Button("OK", role: .cancel) { }
-        } message: {
-            Text(deleteErrorMessage)
         }
         .onDisappear {
             // Cancel feedback task when view disappears to prevent crashes
