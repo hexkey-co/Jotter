@@ -85,10 +85,7 @@ class AppState: ObservableObject {
             )
         }
 
-        logger.debug("Setting up history observation")
         observeHistory()
-
-        logger.info("AppState initialization complete")
     }
 
     func deleteEntry(_ entry: Entry) {
@@ -112,15 +109,11 @@ class AppState: ObservableObject {
     }
 
     func updateHistoryFilterDates(_ filterType: HistoryFilterType) {
-        logger.debug("[updateHistoryFilterDates] Called with filterType: \(filterType.rawValue, privacy: .public)")
-
         guard let range = filterType.dateRange(from: historyFilter.fromDate, to: historyFilter.toDate) else {
-            logger.debug("[updateHistoryFilterDates] No date range (All Time), setting to distantPast/distantFuture")
             historyFilter.fromDate = Date.distantPast
             historyFilter.toDate = Date.distantFuture
             return
         }
-        logger.debug("[updateHistoryFilterDates] Setting dates: from=\(range.from, privacy: .public), to=\(range.to, privacy: .public)")
         historyFilter.fromDate = range.from
         historyFilter.toDate = range.to
     }
@@ -149,57 +142,38 @@ class AppState: ObservableObject {
     func observeHistory() {
         cancellableHistoryObservation?.cancel()
 
-        logger.debug("[observeHistory] Creating observation with:")
-        logger.debug("  filterType: \(self.historyFilter.type.rawValue, privacy: .public)")
-        logger.debug("  fromDate: \(self.historyFilter.fromDate, privacy: .public)")
-        logger.debug("  toDate: \(self.historyFilter.toDate, privacy: .public)")
-        logger.debug("  tagSearch: '\(self.historyFilter.tagSearch, privacy: .public)'")
-        logger.debug("  currentPage: \(self.pagination.currentPage), pageSize: \(self.pagination.pageSize)")
-
         let observation = Queries.historyObservation(filter: historyFilter, pagination: pagination)
 
         // Immediately query and update noteHistory to ensure view updates even if observation doesn't fire
-        logger.debug("[observeHistory] Performing immediate query to ensure view update")
         do {
             let immediateResults = try Queries.fetchHistory(filter: historyFilter, pagination: pagination, in: dbQueue)
-            logger.debug("[observeHistory] Immediate query returned \(immediateResults.count) entries, updating noteHistory")
             self.noteHistory = immediateResults
             self.updateTotalPages()
         } catch {
-            logger.error("[observeHistory] Immediate query failed: \(error.localizedDescription, privacy: .private)")
+            logger.error("Failed to query history: \(error.localizedDescription, privacy: .private)")
         }
-        
+
         cancellableHistoryObservation = observation.start(
             in: dbQueue,
             onError: { error in
                 logger.error("Failed to observe history: \(error.localizedDescription, privacy: .private)")
             },
             onChange: { [weak self] noteHistory in
-                logger.debug("[observeHistory] onChange fired with \(noteHistory.count) entries")
                 self?.noteHistory = noteHistory
-                logger.debug("[observeHistory] Updated noteHistory property")
                 self?.updateTotalPages()
             }
         )
-        logger.debug("[observeHistory] Observation started")
     }
 
     func refreshHistory() {
-        let currentFilter = historyFilter.type
-        logger.debug("[refreshHistory] Called with filter: \(currentFilter.rawValue, privacy: .public)")
-
         refreshTask?.cancel()
 
         refreshTask = Task { @MainActor [weak self] in
-            logger.debug("[refreshHistory] Task started, sleeping for \(UITiming.historyRefreshDebounce)s")
             try? await Task.sleep(nanoseconds: UInt64(UITiming.historyRefreshDebounce * 1_000_000_000))
 
             if !Task.isCancelled {
-                logger.debug("[refreshHistory] Task not cancelled, resetting pagination and observing")
                 self?.pagination.reset()
                 self?.observeHistory()
-            } else {
-                logger.debug("[refreshHistory] Task was cancelled")
             }
         }
     }
@@ -259,7 +233,7 @@ class AppState: ObservableObject {
                 do {
                     let data = try self.encodeHistory(as: format, interval: interval)
                     try data.write(to: url)
-                    logger.debug("Export successful to \(url.path, privacy: .private)")
+                    logger.info("Export successful to \(url.path, privacy: .private)")
                 } catch {
                     logger.error("Failed to export data: \(error.localizedDescription, privacy: .private)")
                     await MainActor.run {
@@ -293,7 +267,7 @@ class AppState: ObservableObject {
                 do {
                     let sourceURL = self.dbManager.databaseURL
                     try FileManager.default.copyItem(at: sourceURL, to: url)
-                    logger.debug("Database export successful to \(url.path, privacy: .private)")
+                    logger.info("Database export successful to \(url.path, privacy: .private)")
                 } catch {
                     logger.error("Failed to export database: \(error.localizedDescription, privacy: .private)")
                     await MainActor.run {

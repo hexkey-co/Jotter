@@ -33,7 +33,6 @@ enum Queries {
         _ = try dbQueue.write { db in
             try entry.delete(db)
         }
-        logger.debug("Entry deleted successfully: \(entry.id.uuidString.uppercased(), privacy: .private)")
     }
 
     /// Saves a new note entry with extracted tags.
@@ -59,12 +58,8 @@ enum Queries {
 
         try dbQueue.write { db in
             try entry.insert(db)
-            let entryIdString = entry.id.uuidString.uppercased()
-            logger.debug("Inserted entry with ID: \(entryIdString, privacy: .private)")
-
             try associateTags(db, entry: entry, tagNames: tagNames)
         }
-        logger.debug("Note saved successfully with \(tagNames.count) tag(s)")
     }
 
     /// Associates tags with an entry, creating tags if they don't exist.
@@ -85,7 +80,6 @@ enum Queries {
                 continue
             }
 
-            logger.debug("Creating entry-tag association: entryId=\(entryIdString, privacy: .private), tagId=\(tagId, privacy: .private)")
             let entryTag = EntryTag(entryId: entryIdString, tagId: tagId)
             try entryTag.insert(db)
         }
@@ -167,9 +161,7 @@ enum Queries {
     ) -> ValueObservation<ValueReducers.Fetch<[Entry]>> {
         return ValueObservation.tracking { db in
             let query = QueryHelpers.buildHistoryQuery(filter: filter, pagination: pagination)
-            let results = try query.fetchAll(db)
-            logger.debug("[observeHistory] Query returned \(results.count) entries")
-            return results
+            return try query.fetchAll(db)
         }
     }
 
