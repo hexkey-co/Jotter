@@ -66,10 +66,13 @@ struct SettingsView: View {
     }
 
     var body: some View {
-            VStack(alignment: .leading) {
-                VStack(alignment: .leading) {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                // MARK: - General Section
+                VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text("General").font(.headline).frame(maxWidth: .infinity, alignment: .leading)
+                        Text("General").font(.headline)
+                        Spacer()
                         if let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String,
                            let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String {
                             Text("Version \(version) (Build \(build))")
@@ -77,7 +80,7 @@ struct SettingsView: View {
                                 .foregroundColor(.secondary)
                         }
                     }
-                    
+
                     Toggle("Open at Login", isOn: $openAtLogin)
                         .onChange(of: openAtLogin) { _, newValue in
                             setOpenAtLogin(newValue)
@@ -86,38 +89,20 @@ struct SettingsView: View {
 
                 Divider()
 
-                VStack(alignment: .leading) {
+                // MARK: - Appearance Section
+                VStack(alignment: .leading, spacing: 8) {
                     Text("Appearance").font(.headline)
                     FontSelectionView(
                         selectedFont: appState.noteFont,
                         prefixText: "Note Font —"
                     )
+                    // TODO: Add font settings for other views (history entries, quick recall, etc.)
                 }
 
                 Divider()
 
-                VStack(alignment: .leading) {
-                    Text("Shortcuts").font(.headline)
-                    HStack {
-                        Text("Show Window")
-                        Spacer()
-                        KeyboardShortcuts.Recorder(for: .showNotes)
-                    }
-                    HStack {
-                        Text("Quick Recall")
-                        Spacer()
-                        KeyboardShortcuts.Recorder(for: .quickRecall)
-                    }
-                    HStack {
-                        Text("History")
-                        Spacer()
-                        KeyboardShortcuts.Recorder(for: .showHistory)
-                    }
-                }
-
-                Divider()
-
-                VStack(alignment: .leading) {
+                // MARK: - Quick Recall Section
+                VStack(alignment: .leading, spacing: 8) {
                     Text("Quick Recall").font(.headline)
                     HStack {
                         Text("Number of notes")
@@ -149,8 +134,32 @@ struct SettingsView: View {
 
                 Divider()
 
-                VStack(alignment: .leading) {
-                    Text("Export").font(.headline)
+                // MARK: - Keyboard Shortcuts Section
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Keyboard Shortcuts").font(.headline)
+
+                    HStack {
+                        Text("Show Window")
+                        Spacer()
+                        KeyboardShortcuts.Recorder(for: .showNotes)
+                    }
+                    HStack {
+                        Text("Quick Recall")
+                        Spacer()
+                        KeyboardShortcuts.Recorder(for: .quickRecall)
+                    }
+                    HStack {
+                        Text("History")
+                        Spacer()
+                        KeyboardShortcuts.Recorder(for: .showHistory)
+                    }
+                }
+
+                Divider()
+
+                // MARK: - Export History Section
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Export History").font(.headline)
 
                     HStack {
                         Picker("Format:", selection: $exportFormat) {
@@ -170,12 +179,12 @@ struct SettingsView: View {
                         }
                     }
 
-                    HStack {
+                    VStack(alignment: .leading, spacing: 8) {
                         DatePicker("From:", selection: $customFromDate, displayedComponents: [.date, .hourAndMinute])
                         DatePicker("To:", selection: $customToDate, displayedComponents: [.date, .hourAndMinute])
                     }
 
-                    Button("Export History") {
+                    Button("Export") {
                         appState.exportData(format: exportFormat, interval: exportInterval)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -183,10 +192,11 @@ struct SettingsView: View {
 
                 Divider()
 
-                VStack(alignment: .leading) {
-                    Text("Advanced").font(.headline)
+                // MARK: - Export Database Section
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Export Database").font(.headline)
 
-                    Button("Export Database") {
+                    Button("Export") {
                         appState.exportDatabase()
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -194,9 +204,13 @@ struct SettingsView: View {
                     Text("Export the raw SQLite database file for backup or external use")
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                }
 
-                    Divider()
-                        .padding(.vertical, 8)
+                Divider()
+
+                // MARK: - Advanced Section
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Advanced").font(.headline)
 
                     Button("Reset Settings") {
                         showResetConfirmation = true
@@ -207,8 +221,10 @@ struct SettingsView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+            }
+            .padding(20)
         }
-        .padding(EdgeInsets.init(top: 12.0, leading: 16.0, bottom: 16.0, trailing: 16.0))
+        .frame(width: 500)
         .alert("Reset Settings?", isPresented: $showResetConfirmation) {
             Button("Cancel", role: .cancel) { }
             Button("Reset", role: .destructive) {
