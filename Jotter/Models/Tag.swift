@@ -13,6 +13,10 @@ struct Tag: Identifiable, Hashable, Codable, FetchableRecord, PersistableRecord 
     let name: String
 
     static let entries = hasMany(Entry.self, through: hasMany(EntryTag.self), using: EntryTag.entry)
+
+    mutating func didInsert(_ inserted: InsertionSuccess) {
+        id = inserted.rowID
+    }
 }
 
 struct EntryTag: Codable, FetchableRecord, PersistableRecord {

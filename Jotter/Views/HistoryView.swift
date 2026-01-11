@@ -60,7 +60,8 @@ struct HistoryView: View {
                 onPageChange: { newPage in
                     appState.pagination.currentPage = newPage
                     appState.observeHistory()
-                }
+                },
+                appState: appState
             )
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

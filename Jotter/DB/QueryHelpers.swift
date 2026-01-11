@@ -28,6 +28,7 @@ enum QueryHelpers {
             .joining(required: Entry.tags
                 .aliased(tagAlias)
                 .filter(sql: "LOWER(name) LIKE LOWER(?) || '%'", arguments: [searchTag]))
+            .distinct()
     }
 
     /// Applies date range filter to an entry query.

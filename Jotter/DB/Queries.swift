@@ -198,4 +198,33 @@ enum Queries {
             return try query.fetchAll(db)
         }
     }
+
+    /// Searches for tags matching a prefix (case-insensitive).
+    ///
+    /// Returns up to `limit` tags whose names start with the search prefix.
+    /// The `#` prefix is automatically stripped from the search string.
+    ///
+    /// - Parameters:
+    ///   - prefix: The search prefix (may include `#` which will be removed)
+    ///   - limit: Maximum number of results to return (default: 10)
+    ///   - dbQueue: The database queue to execute against
+    /// - Returns: Array of tag names matching the prefix, ordered alphabetically
+    /// - Throws: Database error if query fails
+    static func searchTags(prefix: String, limit: Int = 10, in dbQueue: DatabaseQueue) async throws -> [String] {
+        let searchPrefix = prefix.trimmingCharacters(in: .whitespaces)
+            .replacingOccurrences(of: "#", with: "")
+
+        guard !searchPrefix.isEmpty else {
+            return []
+        }
+
+        return try await dbQueue.read { db in
+            try Tag
+                .filter(sql: "LOWER(name) LIKE LOWER(?) || '%'", arguments: [searchPrefix])
+                .order(Column("name"))
+                .limit(limit)
+                .fetchAll(db)
+                .map { $0.name }
+        }
+    }
 }

@@ -14,6 +14,7 @@ struct HistoryControlsView: View {
     var onFilterChange: () -> Void
     var onDateChange: (HistoryFilterType) -> Void
     var onPageChange: (Int) -> Void
+    var appState: AppState
 
     private var paginationControls: some View {
         HStack(spacing: 8) {
@@ -47,7 +48,10 @@ struct HistoryControlsView: View {
                 HStack(spacing: 8) {
                     TagSearchView(
                         searchText: $filter.tagSearch,
-                        onSearchChange: onFilterChange
+                        onSearchChange: onFilterChange,
+                        fetchSuggestions: { prefix in
+                            await appState.searchTags(prefix: prefix)
+                        }
                     )
 
                     Spacer()
@@ -96,7 +100,10 @@ struct HistoryControlsView: View {
 
                 TagSearchView(
                     searchText: $filter.tagSearch,
-                    onSearchChange: onFilterChange
+                    onSearchChange: onFilterChange,
+                    fetchSuggestions: { prefix in
+                        await appState.searchTags(prefix: prefix)
+                    }
                 )
 
                 Picker("Filter:", selection: $filter.type) {

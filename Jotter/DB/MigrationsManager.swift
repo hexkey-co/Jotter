@@ -57,6 +57,7 @@ enum MigrationsManager {
         migrator.registerMigration("createTagTables", migrate: MigrationV2_CreateTagTables.migrate)
         migrator.registerMigration("cleanupTagPunctuation", migrate: MigrationV3_CleanupTagPunctuation.migrate)
         migrator.registerMigration("normalizeUUIDsToText", migrate: MigrationV4_NormalizeUUIDsToText.migrate)
+        migrator.registerMigration("fixMissingTagAssociations", migrate: MigrationV5_FixMissingTagAssociations.migrate)
 
         do {
             try migrator.migrate(dbQueue)

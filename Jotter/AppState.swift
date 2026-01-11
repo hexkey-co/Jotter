@@ -178,6 +178,15 @@ class AppState: ObservableObject {
         }
     }
 
+    func searchTags(prefix: String) async -> [String] {
+        do {
+            return try await Queries.searchTags(prefix: prefix, in: dbQueue)
+        } catch {
+            logger.error("Failed to search tags: \(error.localizedDescription, privacy: .private)")
+            return []
+        }
+    }
+
     private func encodeHistory(as format: SupportedExtensions, interval: ExportTimeInterval) throws -> Data {
         let entries = try Queries.fetchAllEntries(dateRange: interval.dateRange, in: dbQueue)
 
