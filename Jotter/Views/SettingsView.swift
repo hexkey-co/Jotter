@@ -43,11 +43,7 @@ struct SettingsView: View {
     }
 
     private func updateDatesForInterval(_ filterType: HistoryFilterType) {
-        guard let range = filterType.dateRange(from: customFromDate, to: customToDate) else {
-            customFromDate = Date.distantPast
-            customToDate = Date.distantFuture
-            return
-        }
+        guard let range = filterType.dateRange(from: customFromDate, to: customToDate) else { return }
         customFromDate = range.from
         customToDate = range.to
     }
@@ -179,9 +175,11 @@ struct SettingsView: View {
                         }
                     }
 
-                    VStack(alignment: .leading, spacing: 8) {
-                        DatePicker("From:", selection: $customFromDate, displayedComponents: [.date, .hourAndMinute])
-                        DatePicker("To:", selection: $customToDate, displayedComponents: [.date, .hourAndMinute])
+                    if exportFilterType == .custom {
+                        VStack(alignment: .leading, spacing: 8) {
+                            DatePicker("From:", selection: $customFromDate, displayedComponents: [.date, .hourAndMinute])
+                            DatePicker("To:", selection: $customToDate, displayedComponents: [.date, .hourAndMinute])
+                        }
                     }
 
                     Button("Export") {

@@ -125,11 +125,7 @@ class AppState: ObservableObject {
     }
 
     func updateHistoryFilterDates(_ filterType: HistoryFilterType) {
-        guard let range = filterType.dateRange(from: historyFilter.fromDate, to: historyFilter.toDate) else {
-            historyFilter.fromDate = Date.distantPast
-            historyFilter.toDate = Date.distantFuture
-            return
-        }
+        guard let range = filterType.dateRange(from: historyFilter.fromDate, to: historyFilter.toDate) else { return }
         historyFilter.fromDate = range.from
         historyFilter.toDate = range.to
     }
