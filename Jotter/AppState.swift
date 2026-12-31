@@ -47,16 +47,14 @@ class AppState: ObservableObject {
         )
     }
 
-    private let dbManager: DatabaseManager
-    var dbQueue: DatabaseQueue { dbManager.dbQueue }
+    let dbQueue: DatabaseQueue
     private var cancellableHistoryObservation: AnyDatabaseCancellable?
     private var refreshTask: Task<Void, Never>?
 
-    init() {
-        logger.info("Initializing AppState")
-
+    /// Opens the user's database.
+    convenience init() {
         do {
-            self.dbManager = try DatabaseManager()
+            self.init(dbQueue: try DatabaseManager().dbQueue)
         } catch {
             Self.showFatalError(
                 "Database Initialization Failed",
@@ -69,7 +67,13 @@ class AppState: ObservableObject {
                 ]
             )
         }
-        
+    }
+
+    /// Uses the given database. Tests and previews pass an in-memory one.
+    init(dbQueue: DatabaseQueue) {
+        logger.info("Initializing AppState")
+        self.dbQueue = dbQueue
+
         do {
             try MigrationsManager.migrate(dbQueue)
         } catch {
@@ -274,7 +278,7 @@ class AppState: ObservableObject {
 
             Task.detached {
                 do {
-                    let sourceURL = self.dbManager.databaseURL
+                    let sourceURL = URL(fileURLWithPath: self.dbQueue.path)
                     try FileManager.default.copyItem(at: sourceURL, to: url)
                     logger.info("Database export successful to \(url.path, privacy: .private)")
                 } catch {
@@ -345,7 +349,7 @@ class AppState: ObservableObject {
 
 extension AppState {
     static func mock() -> AppState {
-        let appState = AppState()
+        let appState = emptyMock()
         do {
             try appState.dbQueue.write { db in
                 let date = Date()
@@ -362,7 +366,7 @@ extension AppState {
     }
 
     static func largeMock() -> AppState {
-        let appState = AppState()
+        let appState = emptyMock()
         do {
             try appState.dbQueue.write { db in
                 let now = Date()
@@ -383,6 +387,7 @@ extension AppState {
     }
 
     static func emptyMock() -> AppState {
-        .init()
+        // An in-memory database cannot fail to open
+        AppState(dbQueue: try! DatabaseQueue())
     }
 }

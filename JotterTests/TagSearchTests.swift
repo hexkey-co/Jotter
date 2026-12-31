@@ -14,14 +14,8 @@ final class TagSearchTests: XCTestCase {
 
     override func setUp() {
         super.setUp()
-        // Create a fresh AppState for each test
-        appState = AppState()
-
-        // Clear any existing data
-        try! appState.dbQueue.write { db in
-            try Entry.deleteAll(db)
-            try Tag.deleteAll(db)
-        }
+        // In memory, so tests never touch the notes of a debug build
+        appState = .emptyMock()
     }
 
     override func tearDown() {
@@ -29,24 +23,11 @@ final class TagSearchTests: XCTestCase {
         super.tearDown()
     }
 
-    /// Helper to perform a tag search directly on the database (synchronous)
+    /// Runs the query behind the history window's tag search.
     private func searchByTag(_ searchTag: String) throws -> [Entry] {
-        try appState.dbQueue.read { db in
-            var query = Entry.order(Column("date").desc)
-
-            if !searchTag.isEmpty {
-                let cleanedTag = searchTag.trimmingCharacters(in: .whitespaces)
-                    .replacingOccurrences(of: "#", with: "")
-
-                let tagAlias = TableAlias()
-                query = query
-                    .joining(required: Entry.tags
-                        .aliased(tagAlias)
-                        .filter(sql: "LOWER(name) LIKE LOWER(?) || '%'", arguments: [cleanedTag]))
-            }
-
-            return try query.fetchAll(db)
-        }
+        var filter = HistoryFilter.default
+        filter.tagSearch = searchTag
+        return try Queries.fetchHistory(filter: filter, pagination: .default, in: appState.dbQueue)
     }
 
     func testPrefixSearch() throws {
@@ -262,10 +243,6 @@ final class TagSearchTests: XCTestCase {
 
         appState.noteContent = "This is #beta"
         appState.saveNoteContent()
-
-        // Results should be alphabetically ordered
-        let results = try await Queries.searchTags(prefix: "", limit: 10, in: appState.dbQueue)
-        // Note: empty prefix returns [] due to guard, so test with a common prefix instead
 
         appState.noteContent = "This is #test-z"
         appState.saveNoteContent()

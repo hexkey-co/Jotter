@@ -51,5 +51,5 @@ struct NoteView: View {
 }
 
 #Preview {
-    NoteView(appState: .init())
+    NoteView(appState: .emptyMock())
 }
