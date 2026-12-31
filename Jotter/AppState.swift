@@ -74,6 +74,12 @@ class AppState: ObservableObject {
         logger.info("Initializing AppState")
         self.dbQueue = dbQueue
 
+        // The system font has a private name that NSFont(name:) does not reliably accept
+        let systemFont = NSFont.systemFont(ofSize: fontSize)
+        _noteFont = fontName == systemFont.fontName
+            ? systemFont
+            : NSFont(name: fontName, size: fontSize) ?? systemFont
+
         do {
             try MigrationsManager.migrate(dbQueue)
         } catch {
