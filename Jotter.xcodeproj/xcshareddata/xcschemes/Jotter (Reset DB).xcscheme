@@ -17,7 +17,7 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "11D9C3BC2D219A7A00C9A5C1"
                BuildableName = "Jotter.app"
-               BlueprintName = "Jotter (Debug)"
+               BlueprintName = "Jotter"
                ReferencedContainer = "container:Jotter.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -59,7 +59,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "11D9C3BC2D219A7A00C9A5C1"
             BuildableName = "Jotter.app"
-            BlueprintName = "Jotter (Debug)"
+            BlueprintName = "Jotter"
             ReferencedContainer = "container:Jotter.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -83,7 +83,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "11D9C3BC2D219A7A00C9A5C1"
             BuildableName = "Jotter.app"
-            BlueprintName = "Jotter (Debug)"
+            BlueprintName = "Jotter"
             ReferencedContainer = "container:Jotter.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
