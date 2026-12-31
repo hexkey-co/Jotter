@@ -313,6 +313,18 @@ final class TagSearchTests: XCTestCase {
         XCTAssertEqual(results.count, 3, "Should find tags with special characters")
     }
 
+    func testWildcardCharactersMatchLiterally() async throws {
+        for note in ["#a_b", "#axb", "#50%off", "#500"] {
+            appState.noteContent = note
+            appState.saveNoteContent()
+        }
+
+        let underscore = try await Queries.searchTags(prefix: "a_", in: appState.dbQueue)
+        XCTAssertEqual(underscore, ["a_b"])
+        XCTAssertEqual(try searchByTag("a_").map(\.note), ["#a_b"])
+        XCTAssertEqual(try searchByTag("50%").map(\.note), ["#50%off"])
+    }
+
     func testSearchTags_NoMatches() async throws {
         appState.noteContent = "This is #apple"
         appState.saveNoteContent()

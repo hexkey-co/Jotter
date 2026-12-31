@@ -1,3 +1,4 @@
+import Foundation
 import GRDB
 
 /// Helper functions for building database queries.
@@ -8,10 +9,7 @@ enum QueryHelpers {
 
     /// Applies tag search filter to an entry query.
     ///
-    /// Performs a case-insensitive prefix search on tag names by:
-    /// - Trimming whitespace from search term
-    /// - Removing `#` prefix if present
-    /// - Joining with tags table using LOWER() for case-insensitivity
+    /// Keeps entries that have at least one tag matching `tagNameHasPrefix`.
     ///
     /// - Parameters:
     ///   - query: The base query to filter
@@ -21,14 +19,21 @@ enum QueryHelpers {
         _ query: QueryInterfaceRequest<Entry>,
         search: String
     ) -> QueryInterfaceRequest<Entry> {
-        let searchTag = search.trimmingCharacters(in: .whitespaces)
-            .replacingOccurrences(of: "#", with: "")
-        let tagAlias = TableAlias()
         return query
-            .joining(required: Entry.tags
-                .aliased(tagAlias)
-                .filter(sql: "LOWER(name) LIKE LOWER(?) || '%'", arguments: [searchTag]))
+            .joining(required: Entry.tags.filter(tagNameHasPrefix(search)))
             .distinct()
+    }
+
+    /// Matches tags whose name starts with the search text, ignoring case and any `#`.
+    ///
+    /// `%` and `_` are LIKE wildcards but also valid in tags, so they are escaped.
+    static func tagNameHasPrefix(_ search: String) -> SQLExpression {
+        var pattern = search.trimmingCharacters(in: .whitespaces)
+            .replacingOccurrences(of: "#", with: "")
+        for special in ["\\", "%", "_"] {
+            pattern = pattern.replacingOccurrences(of: special, with: "\\" + special)
+        }
+        return Column("name").like(pattern + "%", escape: "\\")
     }
 
     /// Applies date range filter to an entry query.

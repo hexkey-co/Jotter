@@ -220,7 +220,7 @@ enum Queries {
 
         return try await dbQueue.read { db in
             try Tag
-                .filter(sql: "LOWER(name) LIKE LOWER(?) || '%'", arguments: [searchPrefix])
+                .filter(QueryHelpers.tagNameHasPrefix(searchPrefix))
                 .order(Column("name"))
                 .limit(limit)
                 .fetchAll(db)
