@@ -7,6 +7,8 @@
 Write a note without leaving what you are doing. Jotter lives in the macOS menu bar and opens a small floating window
 with a keyboard shortcut.
 
+![The note window](docs/images/note.png)
+
 ## What it does
 
 - **Jot from anywhere.** Press the shortcut, type, and press ⌘↩ to save. Esc hides the window and keeps your draft.
@@ -14,6 +16,11 @@ with a keyboard shortcut.
 - **Find notes again.** The history window filters by date and searches tags, with suggestions as you type.
 - **Glance at recent notes.** Quick Recall shows the last few and disappears when you click elsewhere.
 - **Take your notes with you.** Export them as JSON or plain text, or save the whole SQLite database.
+
+<p>
+  <img src="docs/images/history.png" alt="The history window" width="400" />
+  <img src="docs/images/quick-recall.png" alt="The Quick Recall window" width="400" />
+</p>
 
 ## Shortcuts
 
