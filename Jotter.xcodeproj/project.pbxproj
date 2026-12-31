@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		110952082D25A4F700853A51 /* GRDBQuery in Frameworks */ = {isa = PBXBuildFile; productRef = 110952072D25A4F700853A51 /* GRDBQuery */; };
+		110952082D25A4F700853A51 /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = 110952072D25A4F700853A51 /* GRDB */; };
 		88F9B68F2F0EC7AB0017B111 /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = 88F9B68E2F0EC7AB0017B111 /* KeyboardShortcuts */; };
 /* End PBXBuildFile section */
 
@@ -44,7 +44,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				110952082D25A4F700853A51 /* GRDBQuery in Frameworks */,
+				110952082D25A4F700853A51 /* GRDB in Frameworks */,
 				88F9B68F2F0EC7AB0017B111 /* KeyboardShortcuts in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -105,7 +105,7 @@
 			);
 			name = Jotter;
 			packageProductDependencies = (
-				110952072D25A4F700853A51 /* GRDBQuery */,
+				110952072D25A4F700853A51 /* GRDB */,
 				88F9B68E2F0EC7AB0017B111 /* KeyboardShortcuts */,
 			);
 			productName = Jotter;
@@ -164,7 +164,7 @@
 			mainGroup = 11D9C3B42D219A7A00C9A5C1;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				110952062D25A4F700853A51 /* XCRemoteSwiftPackageReference "GRDBQuery" */,
+				110952062D25A4F700853A51 /* XCRemoteSwiftPackageReference "GRDB" */,
 				118001952D34016B00114347 /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -480,12 +480,12 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		110952062D25A4F700853A51 /* XCRemoteSwiftPackageReference "GRDBQuery" */ = {
+		110952062D25A4F700853A51 /* XCRemoteSwiftPackageReference "GRDB" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/groue/GRDBQuery.git";
+			repositoryURL = "https://github.com/groue/GRDB.swift";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 0.10.1;
+				minimumVersion = 7.9.0;
 			};
 		};
 		118001952D34016B00114347 /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */ = {
@@ -499,10 +499,10 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		110952072D25A4F700853A51 /* GRDBQuery */ = {
+		110952072D25A4F700853A51 /* GRDB */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 110952062D25A4F700853A51 /* XCRemoteSwiftPackageReference "GRDBQuery" */;
-			productName = GRDBQuery;
+			package = 110952062D25A4F700853A51 /* XCRemoteSwiftPackageReference "GRDB" */;
+			productName = GRDB;
 		};
 		88F9B68E2F0EC7AB0017B111 /* KeyboardShortcuts */ = {
 			isa = XCSwiftPackageProductDependency;

@@ -8,7 +8,6 @@
 import SwiftUI
 import Combine
 import GRDB
-import GRDBQuery
 import KeyboardShortcuts
 
 struct HistoryView: View {
