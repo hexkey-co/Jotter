@@ -125,8 +125,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
             // When `Esc` is pressed, turn off the window, don't save the state
             if modifierFlags.isEmpty && event.characters?.first == KeyEquivalent.escape.character {
-                self.windowManager.closeCurrentWindow()
-                return nil
+                // Alerts and panels handle Esc themselves
+                return self.windowManager.closeCurrentWindow() ? nil : event
             }
 
             return event

@@ -57,11 +57,12 @@ class WindowManager {
         quickRecallWindow.safeShowWindow()
     }
 
-    @objc func closeCurrentWindow() {
-        // Close whichever window is currently key
-        // All windows use setFrameAutosaveName() for automatic position persistence
-        if let keyWindow = allWindows.first(where: { $0.isKeyWindow }) {
-            keyWindow.orderOut(nil)
-        }
+    /// Hides the managed window that is currently key.
+    ///
+    /// - Returns: `false` if another window is key, such as an alert or a save panel
+    func closeCurrentWindow() -> Bool {
+        guard let keyWindow = allWindows.first(where: { $0.isKeyWindow }) else { return false }
+        keyWindow.orderOut(nil)
+        return true
     }
 }
