@@ -53,8 +53,10 @@ class NoteWindow: FloatingNSWindow, NSWindowDelegate {
 
         // When `Cmd+Return` is pressed, save the state and close the window
         if modifierFlags.contains(.command) && event.characters == "\r" {
-            appState.saveNoteContent()
-            self.orderOut(nil)
+            // Stay open on failure, so the text and the error stay visible
+            if appState.saveNoteContent() {
+                self.orderOut(nil)
+            }
             // Returning true means the keys were handled,
             // if this returns false, the droplet sound plays
             return true

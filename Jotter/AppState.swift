@@ -107,14 +107,20 @@ class AppState: ObservableObject {
         }
     }
 
-    func saveNoteContent() {
+    /// Saves the note and clears the editor. On failure, sets `lastError` and keeps the text.
+    ///
+    /// - Returns: `true` if the note was saved
+    @discardableResult
+    func saveNoteContent() -> Bool {
         do {
             try Queries.saveNote(content: noteContent, in: dbQueue)
             noteContent = ""
             lastError = nil
+            return true
         } catch {
             logger.error("Failed to save note: \(error.localizedDescription, privacy: .private)")
             lastError = .saveFailed(error.localizedDescription)
+            return false
         }
     }
 
