@@ -199,7 +199,8 @@ struct TagSearchView: View {
 
         // Defer all state updates to next run loop to avoid publishing during view updates
         Task { @MainActor in
-            isProgrammaticUpdate = true
+            // onChange resets the flag, but does not run when the text stays the same
+            isProgrammaticUpdate = newText != searchText
             searchText = newText
             showSuggestions = false
             suggestions = []
