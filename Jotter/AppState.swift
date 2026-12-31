@@ -50,6 +50,7 @@ class AppState: ObservableObject {
     let dbQueue: DatabaseQueue
     private var cancellableHistoryObservation: AnyDatabaseCancellable?
     private var refreshTask: Task<Void, Never>?
+    private var totalPagesTask: Task<Void, Never>?
 
     /// Opens the user's database.
     convenience init() {
@@ -131,22 +132,26 @@ class AppState: ObservableObject {
     }
 
     private func updateTotalPages() {
-        Task.detached { [weak self] in
-            guard let self = self else { return }
+        totalPagesTask?.cancel()
+        totalPagesTask = Task { @MainActor [weak self, historyFilter, pagination, dbQueue] in
+            let totalPages: Int
             do {
-                let totalPages = try await Queries.fetchTotalPages(
-                    filter: self.historyFilter,
-                    pageSize: self.pagination.pageSize,
-                    in: self.dbQueue
+                totalPages = try await Queries.fetchTotalPages(
+                    filter: historyFilter,
+                    pageSize: pagination.pageSize,
+                    in: dbQueue
                 )
-                await MainActor.run {
-                    self.pagination.totalPages = totalPages
-                }
             } catch {
                 logger.error("Failed to update total pages: \(error.localizedDescription, privacy: .private)")
-                await MainActor.run {
-                    self.pagination.totalPages = 1
-                }
+                totalPages = 1
+            }
+            guard let self, !Task.isCancelled else { return }
+
+            self.pagination.totalPages = totalPages
+            // Deleting the last note of the last page leaves the current page out of range
+            if self.pagination.currentPage >= totalPages {
+                self.pagination.currentPage = totalPages - 1
+                self.observeHistory()
             }
         }
     }
