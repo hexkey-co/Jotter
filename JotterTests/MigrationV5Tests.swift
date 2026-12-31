@@ -52,6 +52,11 @@ final class MigrationV5Tests: XCTestCase {
 
     // MARK: - Helper Methods
 
+    /// `Entry` rejects IDs that are not UUIDs.
+    private func uuid(_ n: Int) -> String {
+        "00000000-0000-0000-0000-00000000000\(n)"
+    }
+
     private func createEntry(id: String, note: String) throws {
         try dbQueue.write { db in
             try db.execute(
@@ -94,8 +99,8 @@ final class MigrationV5Tests: XCTestCase {
 
     func testMigration_CreatesMissingAssociations() throws {
         // Create entries with tags but NO associations (simulating the bug)
-        try createEntry(id: "entry-1", note: "This is #bug-123 and #feature-1")
-        try createEntry(id: "entry-2", note: "Another #bug-123 here")
+        try createEntry(id: uuid(1), note: "This is #bug-123 and #feature-1")
+        try createEntry(id: uuid(2), note: "Another #bug-123 here")
 
         // Create the tags manually (as if they were created but associations failed)
         let bugTagId = try createTag(name: "bug-123")
@@ -112,21 +117,21 @@ final class MigrationV5Tests: XCTestCase {
         // Verify associations were created
         XCTAssertEqual(try countEntryTags(), 3, "Should create 3 associations")
 
-        let entry1Tags = try getEntryTags(entryId: "entry-1")
+        let entry1Tags = try getEntryTags(entryId: uuid(1))
         XCTAssertEqual(entry1Tags.count, 2, "Entry 1 should have 2 tag associations")
         XCTAssertTrue(entry1Tags.contains { $0.tagId == bugTagId })
         XCTAssertTrue(entry1Tags.contains { $0.tagId == featureTagId })
 
-        let entry2Tags = try getEntryTags(entryId: "entry-2")
+        let entry2Tags = try getEntryTags(entryId: uuid(2))
         XCTAssertEqual(entry2Tags.count, 1, "Entry 2 should have 1 tag association")
         XCTAssertTrue(entry2Tags.contains { $0.tagId == bugTagId })
     }
 
     func testMigration_IdempotentWhenRerun() throws {
         // Create entry with tag
-        try createEntry(id: "entry-1", note: "This is #test-tag")
+        try createEntry(id: uuid(1), note: "This is #test-tag")
         let tagId = try createTag(name: "test-tag")
-        try createEntryTag(entryId: "entry-1", tagId: tagId)
+        try createEntryTag(entryId: uuid(1), tagId: tagId)
 
         // Verify 1 association exists
         XCTAssertEqual(try countEntryTags(), 1)
@@ -150,9 +155,9 @@ final class MigrationV5Tests: XCTestCase {
 
     func testMigration_PreservesExistingAssociations() throws {
         // Create entry with existing valid associations
-        try createEntry(id: "entry-1", note: "This is #existing and #new")
+        try createEntry(id: uuid(1), note: "This is #existing and #new")
         let existingTagId = try createTag(name: "existing")
-        try createEntryTag(entryId: "entry-1", tagId: existingTagId)
+        try createEntryTag(entryId: uuid(1), tagId: existingTagId)
 
         // One association exists, one is missing
         XCTAssertEqual(try countEntryTags(), 1)
@@ -165,15 +170,15 @@ final class MigrationV5Tests: XCTestCase {
         // Should now have both associations
         XCTAssertEqual(try countEntryTags(), 2, "Should add missing association without touching existing")
 
-        let entry1Tags = try getEntryTags(entryId: "entry-1")
+        let entry1Tags = try getEntryTags(entryId: uuid(1))
         XCTAssertEqual(entry1Tags.count, 2)
     }
 
     func testMigration_PreservesEntryCount() throws {
         // Create multiple entries
-        try createEntry(id: "entry-1", note: "First #tag1")
-        try createEntry(id: "entry-2", note: "Second #tag2")
-        try createEntry(id: "entry-3", note: "Third #tag3")
+        try createEntry(id: uuid(1), note: "First #tag1")
+        try createEntry(id: uuid(2), note: "Second #tag2")
+        try createEntry(id: uuid(3), note: "Third #tag3")
 
         let entryCountBefore = try dbQueue.read { db in
             try Entry.fetchCount(db)
@@ -195,8 +200,8 @@ final class MigrationV5Tests: XCTestCase {
 
     func testMigration_HandlesEntriesWithoutTags() throws {
         // Create entries without any tags
-        try createEntry(id: "entry-1", note: "No tags here")
-        try createEntry(id: "entry-2", note: "Also no tags")
+        try createEntry(id: uuid(1), note: "No tags here")
+        try createEntry(id: uuid(2), note: "Also no tags")
 
         // Run migration
         try dbQueue.write { db in
@@ -219,7 +224,7 @@ final class MigrationV5Tests: XCTestCase {
 
     func testMigration_CreatesNewTagsWhenNeeded() throws {
         // Create entry with tag that doesn't exist in tag table yet
-        try createEntry(id: "entry-1", note: "This is #brand-new-tag")
+        try createEntry(id: uuid(1), note: "This is #brand-new-tag")
 
         // Verify tag doesn't exist
         let tagCountBefore = try dbQueue.read { db in
@@ -244,9 +249,9 @@ final class MigrationV5Tests: XCTestCase {
 
     func testMigration_HandlesMultipleEntriesSameTag() throws {
         // Create multiple entries with the same tag (no associations)
-        try createEntry(id: "entry-1", note: "First #shared")
-        try createEntry(id: "entry-2", note: "Second #shared")
-        try createEntry(id: "entry-3", note: "Third #shared")
+        try createEntry(id: uuid(1), note: "First #shared")
+        try createEntry(id: uuid(2), note: "Second #shared")
+        try createEntry(id: uuid(3), note: "Third #shared")
 
         // Run migration
         try dbQueue.write { db in
@@ -266,18 +271,18 @@ final class MigrationV5Tests: XCTestCase {
     func testMigration_HandlesMixedScenario() throws {
         // Complex real-world scenario
         // Entry 1: Has tags in text, one association exists, one missing
-        try createEntry(id: "entry-1", note: "This is #bug-1 and #feature-1")
+        try createEntry(id: uuid(1), note: "This is #bug-1 and #feature-1")
         let bug1Id = try createTag(name: "bug-1")
-        try createEntryTag(entryId: "entry-1", tagId: bug1Id)
+        try createEntryTag(entryId: uuid(1), tagId: bug1Id)
 
         // Entry 2: Has tags in text, no associations
-        try createEntry(id: "entry-2", note: "Another #bug-2")
+        try createEntry(id: uuid(2), note: "Another #bug-2")
 
         // Entry 3: No tags
-        try createEntry(id: "entry-3", note: "No tags here")
+        try createEntry(id: uuid(3), note: "No tags here")
 
         // Entry 4: Tags exist, associations missing
-        try createEntry(id: "entry-4", note: "Testing #feature-2")
+        try createEntry(id: uuid(4), note: "Testing #feature-2")
         _ = try createTag(name: "feature-2")
 
         XCTAssertEqual(try countEntryTags(), 1, "Should start with 1 association")
@@ -291,9 +296,9 @@ final class MigrationV5Tests: XCTestCase {
         XCTAssertEqual(try countEntryTags(), 4, "Should have 4 total associations")
 
         // Verify each entry
-        XCTAssertEqual(try getEntryTags(entryId: "entry-1").count, 2)
-        XCTAssertEqual(try getEntryTags(entryId: "entry-2").count, 1)
-        XCTAssertEqual(try getEntryTags(entryId: "entry-3").count, 0)
-        XCTAssertEqual(try getEntryTags(entryId: "entry-4").count, 1)
+        XCTAssertEqual(try getEntryTags(entryId: uuid(1)).count, 2)
+        XCTAssertEqual(try getEntryTags(entryId: uuid(2)).count, 1)
+        XCTAssertEqual(try getEntryTags(entryId: uuid(3)).count, 0)
+        XCTAssertEqual(try getEntryTags(entryId: uuid(4)).count, 1)
     }
 }
