@@ -4,6 +4,10 @@
 
 # Jotter
 
+> [!NOTE]
+> Jotter was an experiment that didn't bear fruit. The app works, but I'm not developing it further for now, so this
+> repository is archived. You're welcome to fork it and take it somewhere.
+
 Write a note without leaving what you are doing. Jotter lives in the macOS menu bar and opens a small floating window
 with a keyboard shortcut.
 
@@ -36,7 +40,7 @@ The first three work in every app, so they take over shortcuts such as ⇧⌘R i
 
 ## Install
 
-Jotter needs macOS 15 or newer. There is no download yet, so build it from source with Xcode 16.2 or newer (tested with
+Jotter needs macOS 15 or newer. There is no download, so build it from source with Xcode 16.2 or newer (tested with
 Xcode 27.0):
 
 ```sh
