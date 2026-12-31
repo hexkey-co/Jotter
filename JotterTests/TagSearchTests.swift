@@ -30,6 +30,14 @@ final class TagSearchTests: XCTestCase {
         return try Queries.fetchHistory(filter: filter, pagination: .default, in: appState.dbQueue)
     }
 
+    func testNoteRepeatingATagIsSaved() throws {
+        appState.noteContent = "#work call Ana, then more #work!"
+        appState.saveNoteContent()
+
+        XCTAssertNil(appState.lastError)
+        XCTAssertEqual(try searchByTag("work").map(\.note), ["#work call Ana, then more #work!"])
+    }
+
     func testPrefixSearch() throws {
         // Create entries with tags that have common prefixes
         appState.noteContent = "This is #tag-1"

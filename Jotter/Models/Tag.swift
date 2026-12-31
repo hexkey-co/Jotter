@@ -76,7 +76,7 @@ extension Tag {
     /// - `#what?` → "what"
     ///
     /// - Parameter text: The note content to extract tags from
-    /// - Returns: Array of extracted tag names (without the `#` prefix)
+    /// - Returns: Array of extracted tag names (without the `#` prefix), each listed once
     static func extractTags(from text: String) -> [String] {
         guard let regex = tagRegex else {
             return []
@@ -85,12 +85,13 @@ extension Tag {
         let nsString = text as NSString
         let matches = regex.matches(in: text, range: NSRange(location: 0, length: nsString.length))
 
-        return matches.compactMap { match in
-            guard match.numberOfRanges > 1 else { return nil }
-            let tagRange = match.range(at: 1)
-            let rawTag = nsString.substring(with: tagRange)
-            let cleaned = cleanTrailingPunctuation(from: rawTag)
-            return cleaned.isEmpty ? nil : cleaned
+        var tags: [String] = []
+        for match in matches {
+            let tag = cleanTrailingPunctuation(from: nsString.substring(with: match.range(at: 1)))
+            if !tag.isEmpty && !tags.contains(tag) {
+                tags.append(tag)
+            }
         }
+        return tags
     }
 }
