@@ -19,7 +19,7 @@ private let NOTES_DB_NAME: String = {
 /// - Initializes the GRDB database queue
 /// - Handles debug-only database reset via environment variable
 ///
-/// **Database Location:**
+/// **Database Location** (inside the app's sandbox container):
 /// - Debug: `~/Library/Application Support/Jotter/notes_debug.sqlite`
 /// - Release: `~/Library/Application Support/Jotter/notes.sqlite`
 ///

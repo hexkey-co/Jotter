@@ -12,22 +12,29 @@ Jotter is a macOS 15+ menubar application that provides a floating note window w
 - Xcode 16.2+
 - macOS 15.0+
 - Swift Package Manager dependencies:
-  - GRDB Query 0.10.1 (database)
-  - KeyboardShortcuts 2.2.4 (keyboard shortcut management)
+  - GRDB 7 (database)
+  - KeyboardShortcuts 2 (keyboard shortcut management)
 
 ### Building
 Open `Jotter.xcodeproj` in Xcode and build with one of the available schemes:
-- **Jotter (Debug)**: Standard debug build with persistent database
-- **Jotter (Debug - reset DB)**: Debug build with `RESET_DEBUG_DB=true` environment variable set, which resets the database on launch
+- **Jotter**: Standard debug build with persistent database
+- **Jotter (Reset DB)**: Debug build with `RESET_DEBUG_DB=true` environment variable set, which resets the database on launch
 
 The project uses FileSystemSynchronizedRootGroup (Xcode 16.2 feature) for automatic file tracking.
 
 ### Database Location
-- Debug: `~/Library/Application Support/Jotter/notes_debug.sqlite`
-- Release: `~/Library/Application Support/Jotter/notes.sqlite`
+The app is sandboxed, so these are under `~/Library/Containers/io.github.jmg-duarte.Jotter/Data/`:
+- Debug: `Library/Application Support/Jotter/notes_debug.sqlite`
+- Release: `Library/Application Support/Jotter/notes.sqlite`
+
+Changing the bundle identifier or removing the sandbox moves this folder and leaves existing notes behind.
+
+### Scripts
+- `Scripts/build-release.sh`: Release build and zip in `build/`
+- `Scripts/bump-version.sh`: version and build number
 
 ### Database Reset (Debug Only)
-The app supports database reset via the `RESET_DEBUG_DB` environment variable (set to "1" or "true"). This is configured in the "Jotter (Debug - reset DB)" scheme and only works in DEBUG builds to prevent accidental production data loss.
+The app supports database reset via the `RESET_DEBUG_DB` environment variable (set to "1" or "true"). This is configured in the "Jotter (Reset DB)" scheme and only works in DEBUG builds to prevent accidental production data loss.
 
 ## Architecture
 
@@ -38,7 +45,7 @@ The app supports database reset via the `RESET_DEBUG_DB` environment variable (s
 - Delegates database operations to `DatabaseManager` and `Queries`
 - Handles note content, history, filtering, and pagination
 - Error handling via unified `AppError` type
-- Mock factories for testing: `mock()`, `largeMock()`, `emptyMock()`
+- Mock factories for tests and previews, on an in-memory database: `mock()`, `largeMock()`, `emptyMock()`
 
 **DatabaseManager** (`DB/DatabaseManager.swift`)
 - Manages GRDB database queue lifecycle
@@ -50,7 +57,7 @@ The app supports database reset via the `RESET_DEBUG_DB` environment variable (s
 - Orchestrates all database schema migrations
 - Automatic backup/restore on migration failure to prevent data loss
 - Registers individual migration modules from `DB/Migrations/`
-- Verifies migration integrity and safely rolls back on errors
+- Backs up through SQLite's backup API; never copy or replace the files of an open database
 
 **Queries** (`DB/Queries.swift`)
 - Provides the database query interface used by AppState
@@ -59,9 +66,9 @@ The app supports database reset via the `RESET_DEBUG_DB` environment variable (s
 - Methods include: `saveNote`, `deleteEntry`, `fetchHistory`, `historyObservation`, `fetchQuickRecallNotes`, `fetchAllEntries`, `fetchTotalPages`
 
 **WindowManager** (`Windows/WindowManager.swift`)
-- Manages three window types: note, history, and settings
+- Manages four windows: note, history, quick recall, and settings
 - Handles window visibility and focus
-- Persists note window position via `@AppStorage`
+- Windows persist their frames with `setFrameAutosaveName`
 
 **AppDelegate** (`AppDelegate.swift`)
 - Menu bar (NSStatusItem) setup and management
@@ -69,22 +76,19 @@ The app supports database reset via the `RESET_DEBUG_DB` environment variable (s
 - Local event monitor for keyboard shortcuts (Esc to close windows)
 - KeyboardShortcuts integration for global hotkeys
 
-**Entry** (`Views/Entry.swift`)
+**Entry** (`Models/Entry.swift`)
 - Main data model conforming to GRDB's `PersistableRecord` protocol
 - Database schema: `id` (UUID), `date` (datetime), `note` (text)
-- Includes SwiftUI view component with copy/delete actions
 
 ### Window Types
 
-All windows inherit from `FloatingNSWindow` which provides:
-- Panel-level floating behavior
-- Custom close/miniaturize settings
-- Non-activating policy
+All windows float above other apps. The borderless ones (note and quick recall) inherit from `FloatingNSWindow`, which lets them take keyboard focus.
 
 1. **NoteWindow**: Main note input with save on Cmd+Return
 2. **HistoryWindow**: Searchable history with filtering and pagination
-3. **SettingsWindow**: Font selection and keyboard shortcut configuration
-4. **CustomIntervalWindow**: Date range picker for custom exports
+3. **QuickRecallWindow**: Most recent notes, hidden when it loses focus
+4. **SettingsWindow**: Font selection and keyboard shortcut configuration
+5. **CustomIntervalWindow**: Date range picker for custom exports
 
 ### Data Flow
 
@@ -113,7 +117,7 @@ All windows inherit from `FloatingNSWindow` which provides:
 ### Keyboard Shortcuts
 
 Global shortcuts use sindresorhus/KeyboardShortcuts package:
-- `KeyboardShortcuts.Name.showNotes` - Show note window (configurable in settings)
+- `showNotes`, `quickRecall` and `showHistory` in `KeyboardShortcuts++.swift` (configurable in settings)
 - Esc - Close current window (local event monitor)
 
 ### Logging
@@ -152,6 +156,7 @@ Each schema migration is in a separate file under `DB/Migrations/` for easy revi
 - `MigrationV2_CreateTagTables.swift` - Adds tag and entryTag junction tables
 - `MigrationV3_CleanupTagPunctuation.swift` - Normalizes tag names by removing trailing punctuation
 - `MigrationV4_NormalizeUUIDsToText.swift` - Converts BLOB UUIDs to TEXT format and re-indexes tags
+- `MigrationV5_FixMissingTagAssociations.swift` - Recreates missing links between entries and tags
 
 All migrations follow safety principles:
 - Never delete user data
