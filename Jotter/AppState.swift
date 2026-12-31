@@ -278,7 +278,7 @@ class AppState: ObservableObject {
     /// Exports the SQLite database file to a user-selected location
     ///
     /// Presents a save panel to let the user choose where to save the database file.
-    /// The database is copied to the selected location, preserving the original.
+    /// An existing file is overwritten, which the save panel has already confirmed.
     func exportDatabase() {
         let savePanel = NSSavePanel()
         savePanel.allowedContentTypes = [.database]
@@ -291,7 +291,9 @@ class AppState: ObservableObject {
             Task.detached {
                 do {
                     let sourceURL = URL(fileURLWithPath: self.dbQueue.path)
-                    try FileManager.default.copyItem(at: sourceURL, to: url)
+                    // Read inside a database access, so no write can land halfway through
+                    let data = try await self.dbQueue.read { _ in try Data(contentsOf: sourceURL) }
+                    try data.write(to: url)
                     logger.info("Database export successful to \(url.path, privacy: .private)")
                 } catch {
                     logger.error("Failed to export database: \(error.localizedDescription, privacy: .private)")
