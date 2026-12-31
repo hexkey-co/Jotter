@@ -9,12 +9,16 @@ import SwiftUI
 import KeyboardShortcuts
 import UniformTypeIdentifiers
 import ServiceManagement
+import OSLog
+
+private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.jotter", category: "SettingsView")
 
 struct SettingsView: View {
 
     @StateObject var appState: AppState
 
-    @AppStorage("openAtLogin") private var openAtLogin = false
+    /// Mirrors the system's login item, which the user can also change in System Settings.
+    @State private var openAtLogin = SMAppService.mainApp.status == .enabled
     @State private var exportFormat: SupportedExtensions = .json
     @State private var exportFilterType: HistoryFilterType = .allTime
     @State private var customFromDate: Date = Calendar.current.date(byAdding: .day, value: -7, to: Date()) ?? Date()
@@ -56,9 +60,9 @@ struct SettingsView: View {
                 try SMAppService.mainApp.unregister()
             }
         } catch {
-            // Revert the toggle if registration fails
-            openAtLogin = !enabled
+            logger.error("Failed to change the login item: \(error.localizedDescription, privacy: .private)")
         }
+        openAtLogin = SMAppService.mainApp.status == .enabled
     }
 
     var body: some View {
@@ -77,9 +81,9 @@ struct SettingsView: View {
                         }
                     }
 
-                    Toggle("Open at Login", isOn: $openAtLogin)
-                        .onChange(of: openAtLogin) { _, newValue in
-                            setOpenAtLogin(newValue)
+                    Toggle("Open at Login", isOn: .init(get: { openAtLogin }, set: setOpenAtLogin))
+                        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
+                            openAtLogin = SMAppService.mainApp.status == .enabled
                         }
                 }
 
