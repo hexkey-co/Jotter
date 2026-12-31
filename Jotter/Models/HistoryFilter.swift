@@ -17,11 +17,6 @@ struct HistoryFilter {
     var toDate: Date
     var tagSearch: String
 
-    /// Computed date range based on filter type and custom dates.
-    var dateRange: (from: Date, to: Date)? {
-        type.dateRange(from: fromDate, to: toDate)
-    }
-
     /// Default filter showing all entries.
     static var `default`: HistoryFilter {
         HistoryFilter(

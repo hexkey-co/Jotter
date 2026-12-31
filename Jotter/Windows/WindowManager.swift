@@ -40,19 +40,19 @@ class WindowManager {
         self.appState = appState
     }
 
-    @objc func showNoteWindow() {
+    func showNoteWindow() {
         noteWindow.safeShowWindow()
     }
 
-    @objc func showHistoryWindow() {
+    func showHistoryWindow() {
         historyWindow.safeShowWindow()
     }
 
-    @objc func showSettingsWindow() {
+    func showSettingsWindow() {
         settingsWindow.safeShowWindow()
     }
 
-    @objc func showQuickRecallWindow() {
+    func showQuickRecallWindow() {
         appState.fetchQuickRecallNotes()
         quickRecallWindow.safeShowWindow()
     }

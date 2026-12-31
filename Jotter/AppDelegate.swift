@@ -6,7 +6,6 @@
 //
 
 import AppKit
-import Carbon
 import Cocoa
 import SwiftUI
 import KeyboardShortcuts
